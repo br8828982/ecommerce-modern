@@ -1,0 +1,55 @@
+// DEMO seed — explicit, labelled demo data for testing only.
+// Run: npm run seed   (safe to re-run; skips existing demo accounts)
+import { PrismaClient } from "../src/generated/prisma/client.ts";
+import bcrypt from "bcryptjs";
+import { PrismaPg } from "@prisma/adapter-pg";
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? "postgresql://shop:shop_local_pw@127.0.0.1:5433/shop" }) });
+const hash = (p) => bcrypt.hash(p, 12);
+async function user(email, name, password, role) {
+  return db.user.upsert({ where: { email }, update: {}, create: { email, name, role, passwordHash: await hash(password) } });
+}
+const admin = await user("admin@demo.local", "Demo Admin", "TestAdmin-2026!", "admin");
+const customer = await user("customer@demo.local", "Demo Customer", "DemoCustomer-2026!", "customer");
+const sellerUser = await user("seller@demo.local", "Demo Seller", "DemoSeller-2026!", "seller");
+const seller = await db.seller.upsert({ where: { userId: sellerUser.id }, update: { status: "approved", kycStatus: "verified" },
+  create: { userId: sellerUser.id, businessName: "Demo Store", status: "approved", kycStatus: "verified", storeDescription: "Demo seller store" } });
+const warehouse = await db.warehouse.upsert({ where: { code: "WH-KOL-01" }, update: {},
+  create: { code: "WH-KOL-01", name: "Main Warehouse", city: "Kolkata", state: "West Bengal", pincode: "700001" } });
+const cats = {};
+for (const name of ["Electronics", "Fashion", "Home & Kitchen", "Grocery"]) {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  cats[name] = await db.category.upsert({ where: { slug }, update: {}, create: { name, slug } });
+}
+const brand = await db.brand.upsert({ where: { slug: "demo-brand" }, update: {}, create: { name: "Demo Brand", slug: "demo-brand" } });
+const demoProducts = [
+  ["Demo Wireless Headphones", "Electronics", 149900, 299900, "DEMO-HP-001", "Bluetooth over-ear headphones with 40h battery (demo product)."],
+  ["Demo Smart Watch", "Electronics", 249900, 499900, "DEMO-SW-001", "AMOLED display, SpO2 and heart-rate tracking (demo product)."],
+  ["Demo Cotton T-Shirt", "Fashion", 59900, 129900, "DEMO-TS-001", "Premium cotton tee (demo product)."],
+  ["Demo Steel Bottle 1L", "Home & Kitchen", 44900, 89900, "DEMO-SB-001", "Vacuum-insulated steel bottle (demo product)."],
+  ["Demo Basmati Rice 5kg", "Grocery", 64900, 79900, "DEMO-BR-001", "Long-grain basmati rice (demo product)."],
+  ["Demo Bluetooth Speaker", "Electronics", 179900, 349900, "DEMO-BS-001", "Portable speaker, deep bass (demo product)."],
+];
+for (const [name, cat, price, mrp, sku, description] of demoProducts) {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const product = await db.product.upsert({ where: { slug }, update: { status: "active" },
+    create: { sellerId: seller.id, categoryId: cats[cat].id, brandId: brand.id, name, slug, description,
+      pricePaise: price, mrpPaise: mrp, gstBps: 1800, status: "active", featured: true } });
+  const variant = await db.variant.upsert({ where: { sku }, update: {}, create: { productId: product.id, sku, name: "Default" } });
+  await db.inventory.upsert({ where: { variantId_warehouseId: { variantId: variant.id, warehouseId: warehouse.id } },
+    update: { onHand: 50 }, create: { variantId: variant.id, warehouseId: warehouse.id, onHand: 50 } });
+}
+await db.coupon.upsert({ where: { code: "DEMO10" }, update: {},
+  create: { code: "DEMO10", percentOff: 10, maxOffPaise: 20000, minOrderPaise: 49900 } });
+for (const [key, value] of [["storeName","My Store"],["commissionBps","1000"],["shippingPaise","4900"],["freeShipAbovePaise","49900"]])
+  await db.setting.upsert({ where: { key }, update: {}, create: { key, value } });
+if (!(await db.banner.count())) await db.banner.createMany({ data: [
+  { title: "Festive Sale — up to 50% off", subtitle: "Electronics, fashion and more from many sellers", linkUrl: "/products", sortOrder: 1 },
+  { title: "Cash on Delivery available", subtitle: "Pay at your door, no card needed", linkUrl: "/products", sortOrder: 2 },
+]});
+if (!(await db.faq.count())) await db.faq.createMany({ data: [
+  { question: "How do I pay?", answer: "Cash on Delivery works now. Online payment (Razorpay) is awaiting credentials and will be enabled once configured.", sortOrder: 1 },
+  { question: "How do returns work?", answer: "Open your order in My Account and request a return for an item. Admin reviews it and refund status is shown on the return.", sortOrder: 2 },
+  { question: "How do I sell here?", answer: "Create an account, go to Sell, apply with your store name. After super-admin approval you can add products.", sortOrder: 3 },
+]});
+console.log("Demo seed done. Accounts: admin@demo.local / TestAdmin-2026! · customer@demo.local / DemoCustomer-2026! · seller@demo.local / DemoSeller-2026!");
+await db.$disconnect();

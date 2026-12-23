@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+prisma/dev.db
+.pg/
+.pg.log
+app.log
+tunnel.log
+shots/
