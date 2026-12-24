@@ -3,6 +3,43 @@
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { access, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+
+// Demo images: the DB stores only the path (/demo/…webp in imageUrl), the
+// file itself lives in public/demo/ — the standard pattern (DB = link,
+// storage = file; production uploads go to UPLOAD_DIR / S3, see README).
+// WebP binaries don't travel with a git clone of this repo, so on a fresh
+// clone/Codespace the seed re-downloads the Unsplash originals and converts
+// them to WebP. Existing files are left untouched; offline = warn + continue.
+const DEMO_IMAGES = [
+  ["demo-wireless-headphones.webp", "photo-1505740420928-5e560c06d30e", 80],
+  ["demo-smart-watch.webp", "photo-1546868871-7041f2a55e12", 80],
+  ["demo-bluetooth-speaker.webp", "photo-1545454675-3531b543be5d", 80],
+  ["demo-cotton-t-shirt.webp", "photo-1521572163474-6864f9cf17ab", 80],
+  ["demo-steel-bottle-1l.webp", "photo-1602143407151-7111542de6e8", 80],
+  ["demo-basmati-rice-5kg.webp", "photo-1586201375761-83865001e31c", 70],
+];
+async function ensureDemoImages() {
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "demo");
+  await mkdir(dir, { recursive: true });
+  for (const [file, photoId, quality] of DEMO_IMAGES) {
+    const dest = path.join(dir, file);
+    try { await access(dest); continue; } catch { /* missing — fetch below */ }
+    try {
+      const res = await fetch(`https://images.unsplash.com/${photoId}?w=1200&q=80&auto=format&fit=crop`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = Buffer.from(await res.arrayBuffer());
+      await sharp(buf).resize({ width: 1200, withoutEnlargement: true }).webp({ quality }).toFile(dest);
+      console.log(`Demo image downloaded: public/demo/${file}`);
+    } catch (e) {
+      console.warn(`⚠ Could not download demo image ${file} (${e.message}). Seeding continues; the product will show a placeholder until the file exists in public/demo/.`);
+    }
+  }
+}
+await ensureDemoImages();
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? "postgresql://shop:shop_local_pw@127.0.0.1:5433/shop" }) });
 const hash = (p) => bcrypt.hash(p, 12);
 async function user(email, name, password, role) {

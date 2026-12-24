@@ -117,9 +117,13 @@ Redis is not running here and is not claimed to be.
 
 ## Images
 
-- **Demo products** ship with real photos (Unsplash originals) bundled in
-  `public/demo/` as WebP (≤1200px, ~13–108 KB each). The seed stores the
-  path in `product.imageUrl`; nothing is hotlinked at runtime.
+- **Demo products** ship with real photos (Unsplash originals) in
+  `public/demo/` as WebP (≤1200px, ~13–108 KB each). The database stores
+  only the path (`product.imageUrl` = `/demo/…webp`); the file lives in
+  storage — never a binary blob in the DB. On a fresh clone/Codespace
+  where `public/demo/` is missing, `npm run seed` re-downloads the
+  originals and converts them to WebP automatically (offline: it warns
+  and continues). Nothing is hotlinked at runtime.
 - **Rendering** uses `next/image` everywhere (cards, product page, cart,
   search suggestions) with `sizes`, lazy loading below the fold, priority
   only for the first card row / product hero, blur placeholders for demo
