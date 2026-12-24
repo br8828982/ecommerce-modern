@@ -1,4 +1,6 @@
 "use client";
+import { EmptyState } from "@/components/empty-state";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -12,12 +14,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { LoginButton } from "@/components/auth-sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/status-badge";
+import { CountBadge } from "@/components/count-badge";
 import { Badge } from "@/components/ui/badge";
 
-function CountBadge({ n }: { n?: number }) {
-  if (!n) return null;
-  return <Badge variant="destructive" className="ml-1.5 h-5 min-w-5 rounded-full px-1.5 text-[11px] font-bold leading-none">{n > 99 ? "99+" : n}</Badge>;
-}
 import { useMe } from "@/components/header";
 import { api } from "@/lib/client";
 import { money } from "@/lib/utils";
@@ -45,7 +44,7 @@ export default function Admin() {
     refetchInterval: 30_000, refetchOnWindowFocus: true });
   const counts = countsQ.data?.counts ?? {};
   const [tab, setTab] = useState("dashboard");
-  const [forms, setForms] = useState({ category: "", brand: "", couponCode: "", couponPercent: "", warehouseCode: "", warehouseName: "", bannerTitle: "", bannerSub: "", bannerImage: "", faqQ: "", faqA: "", settleSeller: "", setKey: "commissionBps", setValue: "" });
+  const [forms, setForms] = useState({ category: "", brand: "", couponCode: "", couponPercent: "", warehouseCode: "", warehouseName: "", bannerTitle: "", bannerSub: "", bannerImage: "", bannerCategory: "", faqQ: "", faqA: "", settleSeller: "", setKey: "commissionBps", setValue: "" });
   const [ticketReply, setTicketReply] = useState<Record<string, string>>({});
   const act = useMutation({
     mutationFn: (v: any) => api("/api/admin", { method: "POST", body: JSON.stringify(v) }),
@@ -62,18 +61,21 @@ export default function Admin() {
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="max-w-full">
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-          <TabsTrigger value="products">Products<CountBadge n={counts.products} /></TabsTrigger>
-          <TabsTrigger value="sellers">Sellers<CountBadge n={counts.sellers} /></TabsTrigger>
-          <TabsTrigger value="orders">Orders<CountBadge n={counts.orders} /></TabsTrigger>
-          <TabsTrigger value="customers">Customers<CountBadge n={counts.customers} /></TabsTrigger><TabsTrigger value="catalogue">Catalogue</TabsTrigger>
+          <TabsTrigger value="products">Products<CountBadge count={counts.products ?? 0} className="ml-1.5" /></TabsTrigger>
+          <TabsTrigger value="sellers">Sellers<CountBadge count={counts.sellers ?? 0} className="ml-1.5" /></TabsTrigger>
+          <TabsTrigger value="orders">Orders<CountBadge count={counts.orders ?? 0} className="ml-1.5" /></TabsTrigger>
+          <TabsTrigger value="customers">Customers<CountBadge count={counts.customers ?? 0} className="ml-1.5" /></TabsTrigger><TabsTrigger value="catalogue">Catalogue</TabsTrigger>
           <TabsTrigger value="coupons">Coupons</TabsTrigger><TabsTrigger value="warehouses">Warehouses</TabsTrigger>
-          <TabsTrigger value="returns">Returns<CountBadge n={counts.returns} /></TabsTrigger>
-          <TabsTrigger value="reviews">Reviews<CountBadge n={counts.reviews} /></TabsTrigger>
-          <TabsTrigger value="support">Support<CountBadge n={counts.support} /></TabsTrigger>
+          <TabsTrigger value="returns">Returns<CountBadge count={counts.returns ?? 0} className="ml-1.5" /></TabsTrigger>
+          <TabsTrigger value="reviews">Reviews<CountBadge count={counts.reviews ?? 0} className="ml-1.5" /></TabsTrigger>
+          <TabsTrigger value="support">Support<CountBadge count={counts.support ?? 0} className="ml-1.5" /></TabsTrigger>
           <TabsTrigger value="content">Banners &amp; FAQs</TabsTrigger><TabsTrigger value="finance">Finance</TabsTrigger>
           <TabsTrigger value="audit">Audit log</TabsTrigger><TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
         <TabsContent value="dashboard" className="space-y-5 pt-3 min-w-0">
+          {dash.isLoading && <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">{Array.from({length:5}).map((_,i)=><Skeleton key={i} className="h-24 rounded-xl" />)}</div>}
+          {dash.isError && <EmptyState className="space-y-3"><p>Could not load dashboard data.</p>
+            <Button variant="outline" onClick={() => dash.refetch()}>Retry</Button></EmptyState>}
           {(() => {
             const attention = [
               ["orders", "New orders to fulfil", counts.orders],
@@ -121,8 +123,8 @@ export default function Admin() {
                 <TableCell>{p.seller?.businessName}</TableCell><TableCell>{money(p.pricePaise)}</TableCell><TableCell>{p.stock}</TableCell>
                 <TableCell><StatusBadge status={p.status} /></TableCell>
                 <TableCell><div className="flex gap-2">
-                  {p.status !== "active" && <Button size="sm" onClick={() => act.mutate({ action: "product-status", id: p.id, status: "active" })}>Approve</Button>}
-                  {p.status !== "rejected" && <Button size="sm" variant="destructive" onClick={() => act.mutate({ action: "product-status", id: p.id, status: "rejected" })}>Reject</Button>}
+                  {p.status !== "active" && <Button size="sm" disabled={act.isPending} onClick={() => act.mutate({ action: "product-status", id: p.id, status: "active" })}>Approve</Button>}
+                  {p.status !== "rejected" && <Button size="sm" variant="destructive" disabled={act.isPending} onClick={() => act.mutate({ action: "product-status", id: p.id, status: "rejected" })}>Reject</Button>}
                 </div></TableCell></TableRow>))}
             </TableBody></Table>
         </TabsContent>
@@ -133,8 +135,8 @@ export default function Admin() {
                 <TableCell>{x.user.name} · {x.user.email}</TableCell><TableCell><StatusBadge status={x.kycStatus} /></TableCell>
                 <TableCell><StatusBadge status={x.status} /></TableCell>
                 <TableCell><div className="flex gap-2">
-                  {x.status !== "approved" && <Button size="sm" onClick={() => act.mutate({ action: "seller-status", id: x.id, status: "approved" })}>Approve</Button>}
-                  {x.status !== "rejected" && <Button size="sm" variant="destructive" onClick={() => act.mutate({ action: "seller-status", id: x.id, status: "rejected" })}>Reject</Button>}
+                  {x.status !== "approved" && <Button size="sm" disabled={act.isPending} onClick={() => act.mutate({ action: "seller-status", id: x.id, status: "approved" })}>Approve</Button>}
+                  {x.status !== "rejected" && <Button size="sm" variant="destructive" disabled={act.isPending} onClick={() => act.mutate({ action: "seller-status", id: x.id, status: "rejected" })}>Reject</Button>}
                 </div></TableCell></TableRow>))}
             </TableBody></Table>
         </TabsContent>
@@ -142,13 +144,13 @@ export default function Admin() {
           <Table><TableHeader><TableRow><TableHead>Order</TableHead><TableHead>Customer</TableHead><TableHead>Items</TableHead><TableHead>Total</TableHead><TableHead>Status</TableHead><TableHead>Payment</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
             <TableBody>{orders.data?.orders?.map((o: any) => (
               <TableRow key={o.id}><TableCell><Link className="text-primary hover:underline font-medium" href={`/orders/${o.id}`}>{o.orderNumber}</Link>
-                <span className="block text-xs text-muted-foreground">{new Date(o.createdAt).toLocaleDateString("en-IN")}</span></TableCell>
+                <span className="block text-xs text-muted-foreground">{formatDate(o.createdAt)}</span></TableCell>
                 <TableCell>{o.customerName}</TableCell>
                 <TableCell className="whitespace-normal min-w-40">{o.items.map((i: any) => `${i.productName} ×${i.qty}`).join(", ")}</TableCell>
                 <TableCell>{money(o.totalPaise)}</TableCell><TableCell><StatusBadge status={o.status} /></TableCell>
                 <TableCell>{o.paymentMethod.toUpperCase()} <StatusBadge status={o.paymentStatus} /></TableCell>
                 <TableCell>{o.paymentMethod === "cod" && o.paymentStatus !== "paid" &&
-                  <Button size="sm" variant="outline" onClick={() => act.mutate({ action: "collect-cod", id: o.id })}>Mark COD collected</Button>}</TableCell></TableRow>))}
+                  <Button size="sm" variant="outline" disabled={act.isPending} onClick={() => act.mutate({ action: "collect-cod", id: o.id })}>Mark COD collected</Button>}</TableCell></TableRow>))}
             </TableBody></Table>
         </TabsContent>
         <TabsContent value="customers" className="pt-3 min-w-0">
@@ -214,9 +216,9 @@ export default function Admin() {
                 <TableCell><div className="flex flex-wrap gap-1">
                   {["approved", "picked_up", "completed", "rejected"].filter((s) => s !== r.status).map((s) => (
                     <Button key={s} size="sm" variant={s === "rejected" ? "destructive" : "outline"}
-                      onClick={() => act.mutate({ action: "return-status", id: r.id, status: s })}>{s.replace(/_/g, " ")}</Button>))}
+                      disabled={act.isPending} onClick={() => act.mutate({ action: "return-status", id: r.id, status: s })}>{s.replace(/_/g, " ")}</Button>))}
                 </div></TableCell></TableRow>))}
-            </TableBody></Table>) : <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">No return requests.</div>}
+            </TableBody></Table>) : <EmptyState>No return requests.</EmptyState>}
         </TabsContent>
         <TabsContent value="reviews" className="space-y-4 pt-3 min-w-0">
           <p className="text-sm text-muted-foreground">Reviews appear on the product page only after approval. Pending reviews are listed first.</p>
@@ -231,14 +233,14 @@ export default function Admin() {
                   {r.title && <span className="block font-medium">{r.title}</span>}
                   {r.body && <span className="block text-muted-foreground whitespace-pre-wrap break-words">{r.body}</span>}
                   {!r.title && !r.body && <span className="text-muted-foreground">—</span>}</TableCell>
-                <TableCell>{new Date(r.createdAt).toLocaleDateString("en-IN")}</TableCell>
+                <TableCell>{formatDate(r.createdAt)}</TableCell>
                 <TableCell><StatusBadge status={r.status} /></TableCell>
                 <TableCell><div className="flex flex-wrap gap-1">
-                  {r.status !== "approved" && <Button size="sm" onClick={() => act.mutate({ action: "review-status", id: r.id, status: "approved" })}>Approve</Button>}
-                  {r.status !== "rejected" && <Button size="sm" variant="destructive" onClick={() => act.mutate({ action: "review-status", id: r.id, status: "rejected" })}>Reject</Button>}
-                  {r.status !== "pending" && <Button size="sm" variant="outline" onClick={() => act.mutate({ action: "review-status", id: r.id, status: "pending" })}>Pending</Button>}
+                  {r.status !== "approved" && <Button size="sm" disabled={act.isPending} onClick={() => act.mutate({ action: "review-status", id: r.id, status: "approved" })}>Approve</Button>}
+                  {r.status !== "rejected" && <Button size="sm" variant="destructive" disabled={act.isPending} onClick={() => act.mutate({ action: "review-status", id: r.id, status: "rejected" })}>Reject</Button>}
+                  {r.status !== "pending" && <Button size="sm" variant="outline" disabled={act.isPending} onClick={() => act.mutate({ action: "review-status", id: r.id, status: "pending" })}>Pending</Button>}
                 </div></TableCell></TableRow>))}
-            </TableBody></Table>) : <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">No reviews yet.</div>}
+            </TableBody></Table>) : <EmptyState>No reviews yet.</EmptyState>}
         </TabsContent>
         <TabsContent value="support" className="space-y-4 pt-3 min-w-0">
           {support.data?.tickets?.length ? support.data.tickets.map((t: any) => (
@@ -248,7 +250,7 @@ export default function Admin() {
               <CardContent className="space-y-3 text-sm">
                 {t.messages.map((m: any) => (
                   <div key={m.id} className={`rounded-lg border p-3 ${m.isAdmin ? "bg-muted/60" : ""}`}>
-                    <p className="text-xs text-muted-foreground">{m.isAdmin ? "Support team" : t.user.name} · {new Date(m.createdAt).toLocaleString("en-IN")}</p>
+                    <p className="text-xs text-muted-foreground">{m.isAdmin ? "Support team" : t.user.name} · {formatDateTime(m.createdAt)}</p>
                     <p className="whitespace-pre-wrap break-words">{m.body}</p></div>))}
                 {t.status !== "closed" && (
                   <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault();
@@ -256,30 +258,38 @@ export default function Admin() {
                     <Input className="min-w-52 flex-1" required placeholder="Reply to customer…"
                       value={ticketReply[t.id] ?? ""} onChange={(e) => setTicketReply({ ...ticketReply, [t.id]: e.target.value })} />
                     <Button>Reply</Button>
-                    <Button type="button" variant="outline" onClick={() => act.mutate({ action: "ticket-close", id: t.id })}>Close</Button>
+                    <Button type="button" variant="outline" disabled={act.isPending} onClick={() => act.mutate({ action: "ticket-close", id: t.id })}>Close</Button>
                   </form>)}
               </CardContent></Card>
-          )) : <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">No support tickets.</div>}
+          )) : <EmptyState>No support tickets.</EmptyState>}
         </TabsContent>
         <TabsContent value="content" className="space-y-5 pt-3 min-w-0">
           <div className="grid gap-4 md:grid-cols-2">
             <Card><CardHeader><CardTitle>Add banner</CardTitle></CardHeader><CardContent>
               <form className="space-y-2" onSubmit={(e) => { e.preventDefault();
-                act.mutate({ action: "banner", title: forms.bannerTitle, subtitle: forms.bannerSub || undefined, imageUrl: forms.bannerImage || undefined }); }}>
+                act.mutate({ action: "banner", title: forms.bannerTitle, subtitle: forms.bannerSub || undefined, imageUrl: forms.bannerImage || undefined, categoryId: forms.bannerCategory || null }); }}>
                 <Input placeholder="Banner title" required value={forms.bannerTitle}
                   onChange={(e) => setForms({ ...forms, bannerTitle: e.target.value })} />
                 <Input placeholder="Subtitle (optional)" value={forms.bannerSub}
                   onChange={(e) => setForms({ ...forms, bannerSub: e.target.value })} />
                 <Input placeholder="Image URL (optional, e.g. /demo/demo-smart-watch.webp)" value={forms.bannerImage}
                   onChange={(e) => setForms({ ...forms, bannerImage: e.target.value })} />
+                <div><Label>Show on</Label>
+                  <select aria-label="Banner category" className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                    value={forms.bannerCategory}
+                    onChange={(e) => setForms({ ...forms, bannerCategory: e.target.value })}>
+                    <option value="">All categories / For You</option>
+                    {catalogue.data?.categories?.map((c: any) => (
+                      <option key={c.id} value={c.id}>{c.name}</option>))}
+                  </select></div>
                 <Button>Add banner</Button></form>
               <ul className="mt-3 space-y-2 text-sm">{content.data?.banners?.map((b: any) => (
                 <li key={b.id} className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 truncate">{b.title} {b.isActive ? "" : "(hidden)"}</span>
+                  <span className="min-w-0 truncate">{b.title} <span className="text-muted-foreground">· {b.category?.name ?? "For You"}</span> {b.isActive ? "" : "(hidden)"}</span>
                   <span className="flex shrink-0 gap-1">
-                    <Button size="sm" variant="outline" onClick={() => act.mutate({ action: "banner-toggle", id: b.id })}>
+                    <Button size="sm" variant="outline" disabled={act.isPending} onClick={() => act.mutate({ action: "banner-toggle", id: b.id })}>
                       {b.isActive ? "Hide" : "Show"}</Button>
-                    <Button size="sm" variant="outline" className="text-destructive" onClick={() => act.mutate({ action: "banner-delete", id: b.id })}>Delete</Button>
+                    <Button size="sm" variant="outline" className="text-destructive" disabled={act.isPending} onClick={() => act.mutate({ action: "banner-delete", id: b.id })}>Delete</Button>
                   </span></li>))}
               </ul></CardContent></Card>
             <Card><CardHeader><CardTitle>Add FAQ</CardTitle></CardHeader><CardContent>
@@ -293,7 +303,7 @@ export default function Admin() {
               <ul className="mt-3 space-y-2 text-sm">{content.data?.faqs?.map((f: any) => (
                 <li key={f.id} className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate">{f.question} {f.isActive ? "" : "(hidden)"}</span>
-                  <Button size="sm" variant="outline" onClick={() => act.mutate({ action: "faq-toggle", id: f.id })}>
+                  <Button size="sm" variant="outline" disabled={act.isPending} onClick={() => act.mutate({ action: "faq-toggle", id: f.id })}>
                     {f.isActive ? "Hide" : "Show"}</Button></li>))}
               </ul></CardContent></Card>
           </div>
@@ -302,7 +312,7 @@ export default function Admin() {
           <Card><CardHeader><CardTitle>Seller settlements</CardTitle></CardHeader><CardContent className="space-y-3">
             <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault();
               act.mutate({ action: "settlement-create", sellerId: forms.settleSeller }); }}>
-              <select className="h-10 rounded-md border bg-background px-3 text-sm" required value={forms.settleSeller}
+              <select className="h-11 rounded-md border bg-background px-3 text-sm" required value={forms.settleSeller}
                 onChange={(e) => setForms({ ...forms, settleSeller: e.target.value })}>
                 <option value="">Select seller…</option>
                 {finance.data?.sellers?.map((s: any) => <option key={s.id} value={s.id}>{s.businessName}</option>)}
@@ -314,7 +324,7 @@ export default function Admin() {
                 <TableRow key={s.id}><TableCell>{s.seller.businessName}</TableCell><TableCell>{money(s.amountPaise)}</TableCell>
                   <TableCell><StatusBadge status={s.status} /></TableCell><TableCell>{s.reference ?? "—"}</TableCell>
                   <TableCell>{s.status !== "paid" && <Button size="sm"
-                    onClick={() => act.mutate({ action: "settlement-pay", id: s.id, reference: "manual" })}>Mark paid</Button>}</TableCell></TableRow>))}
+                    disabled={act.isPending} onClick={() => act.mutate({ action: "settlement-pay", id: s.id, reference: "manual" })}>Mark paid</Button>}</TableCell></TableRow>))}
               </TableBody></Table>) : <p className="text-sm text-muted-foreground">No settlements yet.</p>}
           </CardContent></Card>
           <h3 className="font-bold">Ledger (append-only)</h3>
@@ -323,8 +333,8 @@ export default function Admin() {
             <TableBody>{finance.data.ledger.map((e: any) => (
               <TableRow key={e.id}><TableCell>{e.type}</TableCell><TableCell>{money(e.amountPaise)}</TableCell>
                 <TableCell className="whitespace-normal min-w-44">{e.description ?? "—"}</TableCell>
-                <TableCell>{new Date(e.createdAt).toLocaleString("en-IN")}</TableCell></TableRow>))}
-            </TableBody></Table>) : <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">No ledger entries yet — place an order first.</div>}
+                <TableCell>{formatDateTime(e.createdAt)}</TableCell></TableRow>))}
+            </TableBody></Table>) : <EmptyState>No ledger entries yet — place an order first.</EmptyState>}
         </TabsContent>
         <TabsContent value="audit" className="pt-3 min-w-0">
           {auditQ.data?.audit?.length ? (
@@ -332,8 +342,8 @@ export default function Admin() {
             <TableBody>{auditQ.data.audit.map((a: any) => (
               <TableRow key={a.id}><TableCell>{a.action}</TableCell><TableCell>{a.entity}</TableCell>
                 <TableCell className="whitespace-normal min-w-40">{a.details ?? a.entityId ?? "—"}</TableCell>
-                <TableCell>{new Date(a.createdAt).toLocaleString("en-IN")}</TableCell></TableRow>))}
-            </TableBody></Table>) : <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">No audit entries yet.</div>}
+                <TableCell>{formatDateTime(a.createdAt)}</TableCell></TableRow>))}
+            </TableBody></Table>) : <EmptyState>No audit entries yet.</EmptyState>}
         </TabsContent>
         <TabsContent value="settings" className="space-y-5 pt-3 min-w-0">
           <Card><CardHeader><CardTitle>Store settings</CardTitle></CardHeader><CardContent className="space-y-3">
@@ -343,7 +353,7 @@ export default function Admin() {
               </TableBody></Table>
             <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault();
               act.mutate({ action: "setting", key: forms.setKey, value: forms.setValue }); }}>
-              <select className="h-10 rounded-md border bg-background px-3 text-sm" value={forms.setKey}
+              <select className="h-11 rounded-md border bg-background px-3 text-sm" value={forms.setKey}
                 onChange={(e) => setForms({ ...forms, setKey: e.target.value })}>
                 <option value="commissionBps">commissionBps (1000 = 10%)</option>
                 <option value="shippingPaise">shippingPaise</option>

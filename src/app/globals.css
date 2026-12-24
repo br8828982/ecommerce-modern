@@ -30,9 +30,18 @@
   * { @apply border-border; }
   body { @apply bg-background text-foreground antialiased; }
   html, body { overflow-x: clip; }
+  /* Reserve the scrollbar gutter permanently: Radix Select/Dialog lock
+     body scroll on open, which removes the classic (Windows) scrollbar
+     and shifted the whole page ~17px sideways — the desktop dropdown
+     glitch. With a stable gutter the content width never changes. */
+  html { scrollbar-gutter: stable; }
   /* We provide our own press feedback; kill the grey tap flash + double-tap zoom delay */
   html { -webkit-tap-highlight-color: transparent; }
   a, button, [role='button'] { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  table { font-variant-numeric: tabular-nums; }
+  /* Grid/flex children must shrink, never blow out the screen (banner form bug) */
+  .grid > *, .flex > * { min-width: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

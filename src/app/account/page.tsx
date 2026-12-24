@@ -1,4 +1,6 @@
 "use client";
+import { EmptyState } from "@/components/empty-state";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,7 +22,7 @@ import { api } from "@/lib/client";
 import { money } from "@/lib/utils";
 
 const Empty = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">{children}</div>
+  <EmptyState>{children}</EmptyState>
 );
 
 export default function Account() {
@@ -77,7 +79,7 @@ export default function Account() {
               <TableBody>{orders.data.orders.map((o: any) => (
                 <TableRow key={o.id}>
                   <TableCell><Link className="font-medium text-primary hover:underline" href={`/orders/${o.id}`}>{o.orderNumber}</Link>
-                    <span className="block text-xs text-muted-foreground">{new Date(o.createdAt).toLocaleDateString("en-IN")}</span></TableCell>
+                    <span className="block text-xs text-muted-foreground">{formatDate(o.createdAt)}</span></TableCell>
                   <TableCell className="whitespace-normal min-w-40">{o.items.map((i: any) => `${i.productName} ×${i.qty}`).join(", ")}</TableCell>
                   <TableCell>{money(o.totalPaise)}</TableCell>
                   <TableCell><StatusBadge status={o.status} /></TableCell>
@@ -116,9 +118,9 @@ export default function Account() {
         <TabsContent value="support" className="space-y-4 pt-3 min-w-0">
           <Card><CardHeader><CardTitle>New support ticket</CardTitle></CardHeader><CardContent>
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); createTicket.mutate(undefined as any); }}>
-              <div><Label>Subject</Label><Input value={ticketForm.subject} required
+              <div><Label htmlFor="account-subject-1">Subject</Label><Input id="account-subject-1" value={ticketForm.subject} required
                 onChange={(e) => setTicketForm({ ...ticketForm, subject: e.target.value })} placeholder="e.g. Delivery is late" /></div>
-              <div><Label>Message</Label><Textarea value={ticketForm.message} required
+              <div><Label htmlFor="account-message-2">Message</Label><Textarea id="account-message-2" value={ticketForm.message} required
                 onChange={(e) => setTicketForm({ ...ticketForm, message: e.target.value })} /></div>
               <Button disabled={createTicket.isPending}>Create ticket</Button>
             </form></CardContent></Card>
@@ -128,7 +130,7 @@ export default function Account() {
               <CardContent className="space-y-3 text-sm">
                 {t.messages.map((m: any) => (
                   <div key={m.id} className={`rounded-lg border p-3 ${m.isAdmin ? "bg-muted/60" : ""}`}>
-                    <p className="text-xs text-muted-foreground">{m.isAdmin ? "Support team" : "You"} · {new Date(m.createdAt).toLocaleString("en-IN")}</p>
+                    <p className="text-xs text-muted-foreground">{m.isAdmin ? "Support team" : "You"} · {formatDateTime(m.createdAt)}</p>
                     <p className="whitespace-pre-wrap break-words">{m.body}</p>
                   </div>))}
                 {t.status !== "closed" && (
@@ -147,7 +149,7 @@ export default function Account() {
             <Card key={n.id} className="py-3"><CardContent className="px-4 text-sm">
               <p className="font-medium">{n.title} {!n.isRead && <Badge>New</Badge>}</p>
               <p className="text-muted-foreground break-words">{n.body}</p>
-              <p className="text-xs text-muted-foreground">{new Date(n.createdAt).toLocaleString("en-IN")}</p>
+              <p className="text-xs text-muted-foreground">{formatDateTime(n.createdAt)}</p>
             </CardContent></Card>
           )) : <Empty>No notifications yet.</Empty>}
         </TabsContent>
@@ -166,9 +168,9 @@ export default function Account() {
           <Card><CardHeader><CardTitle>Change password</CardTitle></CardHeader><CardContent>
             <form className="space-y-3 max-w-md" onSubmit={(e) => { e.preventDefault();
               sec.mutate({ action: "change-password", currentPassword: pw.current, newPassword: pw.next }); }}>
-              <div><Label>Current password</Label><Input type="password" required value={pw.current}
+              <div><Label htmlFor="account-current-password-3">Current password</Label><Input id="account-current-password-3" type="password" required value={pw.current}
                 onChange={(e) => setPw({ ...pw, current: e.target.value })} /></div>
-              <div><Label>New password</Label><Input type="password" required minLength={8} value={pw.next}
+              <div><Label htmlFor="account-new-password-4">New password</Label><Input id="account-new-password-4" type="password" required minLength={8} value={pw.next}
                 onChange={(e) => setPw({ ...pw, next: e.target.value })} /></div>
               <Button>Change password</Button>
               <p className="text-xs text-muted-foreground">Other sessions will be signed out.</p>
@@ -181,7 +183,7 @@ export default function Account() {
                   <TableRow key={s.id}>
                     <TableCell className="whitespace-normal min-w-44 break-all">{s.userAgent ?? "Unknown device"}{s.current && <span className="font-semibold"> (this device)</span>}</TableCell>
                     <TableCell>{s.ip ?? "—"}</TableCell>
-                    <TableCell>{new Date(s.createdAt).toLocaleString("en-IN")}</TableCell>
+                    <TableCell>{formatDateTime(s.createdAt)}</TableCell>
                     <TableCell><StatusBadge status="active" /></TableCell>
                     <TableCell>{!s.current && <Button size="sm" variant="destructive"
                       onClick={() => sec.mutate({ action: "revoke-session", id: s.id })}>Revoke</Button>}</TableCell>
@@ -195,7 +197,7 @@ export default function Account() {
               if (confirm("Delete your account permanently? Orders stay for records but your profile is removed."))
                 sec.mutate({ action: "delete-account", password: pw.deletePw },
                   { onSuccess: () => { qc.invalidateQueries(); router.push("/"); } }); }}>
-              <div><Label>Confirm password</Label><Input type="password" required value={pw.deletePw}
+              <div><Label htmlFor="account-confirm-password-5">Confirm password</Label><Input id="account-confirm-password-5" type="password" required value={pw.deletePw}
                 onChange={(e) => setPw({ ...pw, deletePw: e.target.value })} /></div>
               <Button variant="destructive">Delete my account</Button>
             </form></CardContent></Card>

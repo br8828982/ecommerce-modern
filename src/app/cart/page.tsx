@@ -6,16 +6,20 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CartItemRow } from "@/components/cart-item";
 import { useCart } from "@/lib/hooks";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/client";
+import { EmptyState } from "@/components/empty-state";
 import { money } from "@/lib/utils";
 
 export default function CartPage() {
   const { data: cart, isLoading } = useCart();
+  const content = useQuery({ queryKey: ["content"], queryFn: () => api("/api/content") });
   if (isLoading) return <Skeleton className="h-64 w-full rounded-xl" />;
   if (!cart?.items.length)
-    return <div className="rounded-xl border border-dashed p-12 text-center space-y-4">
-      <p className="text-muted-foreground">Your cart is empty.</p>
-      <Button asChild><Link href="/products">Browse products</Link></Button></div>;
-  const shipping = cart.subtotalPaise >= 49900 ? 0 : 4900;
+    return <EmptyState className="p-12 space-y-4">
+      <p>Your cart is empty.</p>
+      <Button asChild><Link href="/products">Browse products</Link></Button></EmptyState>;
+  const shipping = cart.subtotalPaise >= (content.data?.settings?.freeShipAbovePaise ?? 49900) ? 0 : (content.data?.settings?.shippingPaise ?? 4900);
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px] min-w-0">
       <div className="space-y-3 min-w-0">

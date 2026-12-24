@@ -1,7 +1,6 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -51,19 +50,7 @@ export function CartSheetProvider({ children }: { children: React.ReactNode }) {
           {!cart?.items.length && (
             <p className="py-6 text-center text-sm text-muted-foreground">Your cart is empty.</p>
           )}
-          <AnimatePresence>
-            {cart?.items.map((item) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-              >
-                <CartItemRow item={item} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
+          {cart?.items.map((item) => <CartItemRow key={item.id} item={item} />)}
         </div>
       </BottomSheet>
     </CartSheetContext.Provider>

@@ -11,6 +11,8 @@ export type Banner = {
   subtitle?: string | null;
   imageUrl?: string | null;
   linkUrl?: string | null;
+  categoryId?: string | null;
+  category?: { id: string; name: string; slug: string } | null;
 };
 
 const AUTOPLAY_MS = 4000;
@@ -263,11 +265,11 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
                 interacted();
                 setPos(i + 1);
               }}
-              className="group flex min-h-8 items-center px-1"
+              className="group flex min-h-11 items-center px-1.5"
             >
               <span
                 className={cn(
-                  "h-2 rounded-full transition-all duration-300",
+                  "h-2 rounded-full transition-[width,background-color] duration-300",
                   "group-active:bg-white motion-safe:group-active:scale-125",
                   i === realIndex ? "w-6 bg-white" : "w-2 bg-white/50",
                 )}

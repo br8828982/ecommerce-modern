@@ -24,20 +24,20 @@ export function CartItemRow({ item, linkName = false }: { item: CartItem; linkNa
         {name}
         <p className="text-xs text-muted-foreground">{item.variantName} · {money(item.pricePaise)}{linkName ? " each" : ""}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-1">
-          <Button variant="outline" size="icon" className="size-10 sm:size-7" aria-label="Decrease quantity"
+          <Button variant="outline" size="icon" className="sm:size-9" aria-label="Decrease quantity"
             disabled={busy} onClick={() => update.mutate({ itemId: item.id, qty: item.qty - 1 })}>
             <Minus className="size-3" />
           </Button>
           <span className="w-7 text-center text-sm">{item.qty}</span>
-          <Button variant="outline" size="icon" className="size-10 sm:size-7" aria-label="Increase quantity"
+          <Button variant="outline" size="icon" className="sm:size-9" aria-label="Increase quantity"
             disabled={busy} onClick={() => update.mutate({ itemId: item.id, qty: item.qty + 1 })}>
             <Plus className="size-3" />
           </Button>
-          <Button variant="ghost" size="icon" className="size-10 sm:size-7 text-destructive" aria-label="Remove from cart"
+          <Button variant="ghost" size="icon" className="sm:size-9 text-destructive" aria-label="Remove from cart"
             disabled={busy} onClick={() => update.mutate({ itemId: item.id, qty: 0 })}>
             <Trash2 className="size-3.5" />
           </Button>
-          <Button variant="ghost" className="min-h-10 px-2 text-xs text-muted-foreground hover:text-foreground"
+          <Button variant="ghost" className="min-h-11 px-2 text-xs text-muted-foreground hover:text-foreground"
             disabled={busy} onClick={() => moveToWishlist.mutate(item)}>
             <Heart className="size-3.5" /> Move to wishlist
           </Button>

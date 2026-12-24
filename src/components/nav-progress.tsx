@@ -2,9 +2,19 @@
 import * as React from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
-/** Start the top progress bar from programmatic navigation (router.push). */
-export function startNavProgress() {
-  window.dispatchEvent(new Event("nav-progress:start"));
+/**
+ * Start the top progress bar from programmatic navigation (router.push).
+ * With `hold: true` the bar stays up across the route change until
+ * finishNavProgress() is called — for in-page switches (category tabs,
+ * filters) where the URL changes instantly but data is still loading.
+ */
+export function startNavProgress(opts?: { hold?: boolean }) {
+  window.dispatchEvent(new CustomEvent("nav-progress:start", { detail: opts }));
+}
+
+/** Complete a held progress bar once the awaited data has landed. */
+export function finishNavProgress() {
+  window.dispatchEvent(new Event("nav-progress:finish"));
 }
 
 /**
@@ -22,7 +32,7 @@ function NavProgressInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const barRef = React.useRef<HTMLDivElement>(null);
-  const state = React.useRef({ running: false, value: 0, timer: 0, safety: 0 });
+  const state = React.useRef({ running: false, held: false, value: 0, timer: 0, safety: 0 });
   const firstRender = React.useRef(true);
 
   const paint = React.useCallback((v: number, opacity: number) => {
@@ -36,14 +46,16 @@ function NavProgressInner() {
     const s = state.current;
     if (!s.running) return;
     s.running = false;
+    s.held = false;
     window.clearInterval(s.timer);
     window.clearTimeout(s.safety);
     paint(1, 1);
     window.setTimeout(() => paint(0, 0), 220);
   }, [paint]);
 
-  const start = React.useCallback(() => {
+  const start = React.useCallback((hold = false) => {
     const s = state.current;
+    if (hold) s.held = true;
     if (s.running) return;
     s.running = true;
     s.value = 0.08;
@@ -58,13 +70,13 @@ function NavProgressInner() {
     s.safety = window.setTimeout(complete, 8000);
   }, [paint, complete]);
 
-  // Complete when the route actually changes.
+  // Complete when the route actually changes (unless held for data).
   React.useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
-    complete();
+    if (!state.current.held) complete();
   }, [pathname, searchParams, complete]);
 
   React.useEffect(() => {
@@ -77,13 +89,16 @@ function NavProgressInner() {
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
       start();
     };
+    const onStart = (e: Event) => start(!!(e as CustomEvent).detail?.hold);
     document.addEventListener("click", onClick, true);
-    window.addEventListener("nav-progress:start", start);
+    window.addEventListener("nav-progress:start", onStart);
+    window.addEventListener("nav-progress:finish", complete);
     return () => {
       document.removeEventListener("click", onClick, true);
-      window.removeEventListener("nav-progress:start", start);
+      window.removeEventListener("nav-progress:start", onStart);
+      window.removeEventListener("nav-progress:finish", complete);
     };
-  }, [start]);
+  }, [start, complete]);
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px]">

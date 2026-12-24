@@ -1,4 +1,6 @@
 "use client";
+import { CountBadge } from "@/components/count-badge";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -32,10 +34,10 @@ function ApplyForm() {
   return (
     <Card className="mx-auto max-w-md"><CardHeader><CardTitle>Become a seller</CardTitle></CardHeader>
       <CardContent><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); apply.mutate(); }}>
-        <div><Label>Business / store name</Label><Input value={form.businessName} onChange={set("businessName")} required /></div>
-        <div><Label>GSTIN (optional)</Label><Input value={form.gstin} onChange={set("gstin")} /></div>
-        <div><Label>PAN (optional)</Label><Input value={form.pan} onChange={set("pan")} /></div>
-        <div><Label>Store description</Label><Textarea value={form.storeDescription} onChange={set("storeDescription")} /></div>
+        <div><Label htmlFor="sell-business-store-name-1">Business / store name</Label><Input id="sell-business-store-name-1" value={form.businessName} onChange={set("businessName")} required /></div>
+        <div><Label htmlFor="sell-gstin-optional-2">GSTIN (optional)</Label><Input id="sell-gstin-optional-2" value={form.gstin} onChange={set("gstin")} /></div>
+        <div><Label htmlFor="sell-pan-optional-3">PAN (optional)</Label><Input id="sell-pan-optional-3" value={form.pan} onChange={set("pan")} /></div>
+        <div><Label htmlFor="sell-store-description-4">Store description</Label><Textarea id="sell-store-description-4" value={form.storeDescription} onChange={set("storeDescription")} /></div>
         <Button className="w-full" size="lg" disabled={apply.isPending}>Apply to sell</Button>
         <p className="text-xs text-muted-foreground">Your store goes live after super-admin approval.</p>
       </form></CardContent></Card>
@@ -101,25 +103,25 @@ function SellerDashboard() {
   return (
     <Tabs defaultValue="products">
       <TabsList><TabsTrigger value="products">Products</TabsTrigger><TabsTrigger value="inventory">Inventory</TabsTrigger><TabsTrigger value="orders">Orders{pendingOrders > 0 &&
-        <Badge variant="destructive" className="ml-1.5 h-5 min-w-5 rounded-full px-1.5 text-[11px] font-bold leading-none">{pendingOrders > 99 ? "99+" : pendingOrders}</Badge>}</TabsTrigger><TabsTrigger value="earnings">Earnings</TabsTrigger></TabsList>
+        <CountBadge count={pendingOrders} className="ml-1.5" />}</TabsTrigger><TabsTrigger value="earnings">Earnings</TabsTrigger></TabsList>
       <TabsContent value="products" className="space-y-5 pt-3 min-w-0">
         <Card><CardHeader><CardTitle>Add product</CardTitle></CardHeader>
           <CardContent><form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
-            <div><Label>Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
-            <div><Label>SKU</Label><Input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} required /></div>
-            <div><Label>Price ₹</Label><Input type="number" step="0.01" min="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></div>
-            <div><Label>MRP ₹</Label><Input type="number" step="0.01" min="1" value={form.mrp} onChange={(e) => setForm({ ...form, mrp: e.target.value })} /></div>
+            <div><Label htmlFor="sell-name-5">Name</Label><Input id="sell-name-5" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
+            <div><Label htmlFor="sell-sku-6">SKU</Label><Input id="sell-sku-6" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} required /></div>
+            <div><Label htmlFor="sell-price-7">Price ₹</Label><Input id="sell-price-7" type="number" step="0.01" min="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required /></div>
+            <div><Label htmlFor="sell-mrp-8">MRP ₹</Label><Input id="sell-mrp-8" type="number" step="0.01" min="1" value={form.mrp} onChange={(e) => setForm({ ...form, mrp: e.target.value })} /></div>
             <div><Label>Category</Label>
               <Select value={form.categoryId} onValueChange={(v) => setForm({ ...form, categoryId: v })}>
                 <SelectTrigger className="w-full"><SelectValue placeholder="Select category" /></SelectTrigger>
                 <SelectContent>{cats.data?.categories?.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
               </Select></div>
-            <div><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+            <div><Label htmlFor="sell-description-9">Description</Label><Input id="sell-description-9" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
             <div className="sm:col-span-2"><Label>Product image (JPEG/PNG/WebP, max 5 MB)</Label>
               <div className="flex items-center gap-3">
                 {imagePreview && (
                   <span className="relative size-16 shrink-0 overflow-hidden rounded-lg border">
-                    <Image src={imagePreview} alt="Selected product" fill unoptimized className="object-cover" />
+                    <Image src={imagePreview} alt="Selected product" fill sizes="64px" unoptimized className="object-cover" />
                   </span>)}
                 <Input type="file" accept="image/jpeg,image/png,image/webp" className="min-w-0"
                   onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} />
@@ -187,7 +189,7 @@ function SellerDashboard() {
           <TableBody>{earnings.data.settlements.map((s: any) => (
             <TableRow key={s.id}><TableCell>{money(s.amountPaise)}</TableCell>
               <TableCell><StatusBadge status={s.status} /></TableCell><TableCell>{s.reference ?? "—"}</TableCell>
-              <TableCell>{new Date(s.createdAt).toLocaleDateString("en-IN")}</TableCell></TableRow>))}
+              <TableCell>{formatDate(s.createdAt)}</TableCell></TableRow>))}
           </TableBody></Table>) : <p className="text-sm text-muted-foreground">No settlements yet.</p>}
         <h3 className="font-bold">Ledger</h3>
         {earnings.data?.ledger?.length ? (
@@ -195,7 +197,7 @@ function SellerDashboard() {
           <TableBody>{earnings.data.ledger.map((e: any) => (
             <TableRow key={e.id}><TableCell>{e.type}</TableCell><TableCell>{money(e.amountPaise)}</TableCell>
               <TableCell className="whitespace-normal min-w-44">{e.description ?? "—"}</TableCell>
-              <TableCell>{new Date(e.createdAt).toLocaleString("en-IN")}</TableCell></TableRow>))}
+              <TableCell>{formatDateTime(e.createdAt)}</TableCell></TableRow>))}
           </TableBody></Table>) : <p className="text-sm text-muted-foreground">No earnings yet — ledger entries appear when orders are placed.</p>}
       </TabsContent>
 </Tabs>

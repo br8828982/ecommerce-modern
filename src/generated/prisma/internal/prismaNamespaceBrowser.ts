@@ -423,7 +423,8 @@ export const BannerScalarFieldEnum = {
   imageUrl: 'imageUrl',
   linkUrl: 'linkUrl',
   isActive: 'isActive',
-  sortOrder: 'sortOrder'
+  sortOrder: 'sortOrder',
+  categoryId: 'categoryId'
 } as const
 
 export type BannerScalarFieldEnum = (typeof BannerScalarFieldEnum)[keyof typeof BannerScalarFieldEnum]

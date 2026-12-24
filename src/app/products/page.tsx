@@ -3,14 +3,15 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import { SearchX, SlidersHorizontal } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Loader2, SearchX, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { ProductCard } from "@/components/product-card";
+import { ProductGridSkeleton, useDelayedFlag } from "@/components/product-skeleton";
+import { startNavProgress, finishNavProgress } from "@/components/nav-progress";
 import { api, type Product } from "@/lib/client";
 
 function Inner() {
@@ -29,6 +30,7 @@ function Inner() {
   useEffect(() => { setMinInput(min); setMaxInput(max); }, [min, max]);
 
   const setParam = (updates: Record<string, string>) => {
+    startNavProgress({ hold: true });
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(updates)) v ? next.set(k, v) : next.delete(k);
     router.push(`/products?${next.toString()}`);
@@ -42,7 +44,7 @@ function Inner() {
   if (sort !== "featured") qs.set("sort", sort);
   if (stock) qs.set("stock", "1");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching, isPlaceholderData } = useQuery({
     queryKey: ["products", qs.toString()],
     queryFn: () => api(`/api/products?${qs.toString()}`),
     placeholderData: keepPreviousData,
@@ -51,6 +53,11 @@ function Inner() {
   const hasFilters = !!(category || brand || min || max || stock || search);
   const activeFilterCount = [!!category, !!brand, !!(min || max), stock].filter(Boolean).length;
   const resultCount = data?.products?.length;
+  // Filter/sort/search changes: previous grid dims instantly, skeleton
+  // cards replace it if the fetch takes >150ms, progress bar held till done.
+  const switching = isPlaceholderData && isFetching;
+  const showSkeleton = useDelayedFlag(switching);
+  useEffect(() => { if (!switching) finishNavProgress(); }, [switching]);
 
   const renderFilters = () => (
     <div className="space-y-4">
@@ -77,15 +84,18 @@ function Inner() {
       <div>
         <Label>Price range (₹)</Label>
         <div className="flex items-center gap-2">
-          <Input type="number" min="0" placeholder="Min" value={minInput} onChange={(e) => setMinInput(e.target.value)} />
+          <Input type="number" inputMode="numeric" min="0" aria-label="Minimum price" placeholder="Min" value={minInput} onChange={(e) => setMinInput(e.target.value)} />
           <span className="text-muted-foreground">–</span>
-          <Input type="number" min="0" placeholder="Max" value={maxInput} onChange={(e) => setMaxInput(e.target.value)} />
+          <Input type="number" inputMode="numeric" min="0" aria-label="Maximum price" placeholder="Max" value={maxInput} onChange={(e) => setMaxInput(e.target.value)} />
         </div>
-        <Button size="sm" variant="outline" className="mt-2 w-full"
+        {minInput && maxInput && Number(minInput) > Number(maxInput) &&
+          <p className="mt-1.5 text-xs font-medium text-destructive" role="alert">Minimum price is higher than maximum.</p>}
+        <Button variant="outline" className="mt-2 w-full"
+          disabled={!!(minInput && maxInput && Number(minInput) > Number(maxInput))}
           onClick={() => setParam({ min: minInput, max: maxInput })}>Apply price</Button>
       </div>
       <label className="flex items-center gap-2 text-sm font-medium">
-        <input type="checkbox" checked={stock} className="size-4 accent-teal-700"
+        <input type="checkbox" checked={stock} className="size-5 accent-teal-700"
           onChange={(e) => setParam({ stock: e.target.checked ? "1" : "" })} />
         In stock only
       </label>
@@ -95,10 +105,14 @@ function Inner() {
   return (
     <div className="space-y-4 min-w-0">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="text-2xl font-bold capitalize">
-          {search ? `Results for “${search}”` : category ? category.replace(/-/g, " ") : "All products"}
+        <h1 className="text-2xl font-bold break-words">
+          {search ? `Results for “${search}”` : category ? category.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "All products"}
         </h1>
-        <span className="text-sm text-muted-foreground">{data?.products ? `${data.products.length} product(s)` : ""}</span>
+        <span className="flex items-center gap-2 text-sm text-muted-foreground">
+          {switching
+            ? <><Loader2 aria-label="Loading" className="size-4 animate-spin text-primary" /> Loading…</>
+            : data?.products ? `${data.products.length} ${data.products.length===1?"product":"products"}` : ""}
+        </span>
       </div>
 
       {/* Toolbar: full width on mobile (Filters + Sort share it), sort right on desktop */}
@@ -130,7 +144,7 @@ function Inner() {
         footer={
             <div className="flex gap-2">
               <Button variant="outline" className="min-h-11 flex-1" disabled={!hasFilters}
-                onClick={() => { setMinInput(""); setMaxInput(""); router.push("/products"); }}>
+                onClick={() => { setMinInput(""); setMaxInput(""); startNavProgress({ hold: true }); router.push("/products"); }}>
                 Clear all
               </Button>
               <Button className="min-h-11 flex-1" onClick={() => {
@@ -153,12 +167,10 @@ function Inner() {
           </div>
         </aside>
         <div className="min-w-0">
-          {isLoading ? (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-[3/4] rounded-xl" />)}
-            </div>
+          {isLoading || showSkeleton ? (
+            <ProductGridSkeleton count={6} className="lg:grid-cols-3" />
           ) : data?.products?.length ? (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className={`grid grid-cols-2 gap-4 transition-opacity duration-200 md:grid-cols-3 ${switching ? "pointer-events-none opacity-50" : ""}`}>
               {data.products.map((p: Product, i: number) => <ProductCard key={p.id} product={p} index={i} />)}
             </div>
           ) : (

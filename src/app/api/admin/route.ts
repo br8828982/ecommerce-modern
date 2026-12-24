@@ -54,7 +54,8 @@ export async function GET(req: Request) {
         include: { user: { select: { name: true, email: true } }, messages: { orderBy: { createdAt: "asc" } } },
         orderBy: { updatedAt: "desc" }, take: 100 }) });
     case "content": {
-      const [banners, faqs] = await Promise.all([db.banner.findMany({ orderBy: { sortOrder: "asc" } }),
+      const [banners, faqs] = await Promise.all([db.banner.findMany({ orderBy: { sortOrder: "asc" },
+        include: { category: { select: { id: true, name: true, slug: true } } } }),
         db.faq.findMany({ orderBy: { sortOrder: "asc" } })]);
       return NextResponse.json({ banners, faqs });
     }
@@ -99,7 +100,7 @@ const actionSchema = z.discriminatedUnion("action", [
     status: z.enum(["approved", "rejected", "picked_up", "completed"]) }),
   z.object({ action: z.literal("ticket-reply"), id: z.string(), message: z.string().min(1).max(2000) }),
   z.object({ action: z.literal("ticket-close"), id: z.string() }),
-  z.object({ action: z.literal("banner"), title: z.string().min(2).max(120), subtitle: z.string().max(200).optional(), linkUrl: z.string().max(500).optional(), imageUrl: z.string().max(500).optional() }),
+  z.object({ action: z.literal("banner"), title: z.string().min(2).max(120), subtitle: z.string().max(200).optional(), linkUrl: z.string().max(500).optional(), imageUrl: z.string().max(500).optional(), categoryId: z.string().max(60).nullable().optional() }),
   z.object({ action: z.literal("banner-delete"), id: z.string() }),
   z.object({ action: z.literal("banner-toggle"), id: z.string() }),
   z.object({ action: z.literal("faq"), question: z.string().min(3).max(200), answer: z.string().min(3).max(1000) }),
@@ -161,8 +162,12 @@ export async function POST(req: Request) {
     }
     case "ticket-close":
       await db.supportTicket.update({ where: { id: d.id }, data: { status: "closed" } }); break;
-    case "banner":
-      await db.banner.create({ data: { title: d.title, subtitle: d.subtitle ?? null, linkUrl: d.linkUrl ?? null, imageUrl: d.imageUrl ?? null } }); break;
+    case "banner": {
+      if (d.categoryId && !(await db.category.findUnique({ where: { id: d.categoryId } })))
+        return err(400, "Category not found");
+      await db.banner.create({ data: { title: d.title, subtitle: d.subtitle ?? null, linkUrl: d.linkUrl ?? null, imageUrl: d.imageUrl ?? null, categoryId: d.categoryId ?? null } });
+      break;
+    }
     case "banner-delete":
       await db.banner.delete({ where: { id: d.id } }).catch(() => {}); break;
     case "banner-toggle": {

@@ -7,15 +7,8 @@ import { useCartSheet } from "@/components/cart-sheet";
 import { useAuthSheet } from "@/components/auth-sheet";
 import { useCart, useMe, useWishlist } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
+import { CountBadge } from "@/components/count-badge";
 
-function TabBadge({ count }: { count: number }) {
-  if (!count) return null;
-  return (
-    <span className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 py-px text-[10px] leading-4 font-bold text-white">
-      {count > 99 ? "99+" : count}
-    </span>
-  );
-}
 
 /**
  * One bottom-nav tab. Press feedback (Material-style): the pill behind
@@ -53,7 +46,7 @@ function Tab({
         )}
       >
         {children}
-        {!!badge && <TabBadge count={badge} />}
+        {!!badge && <CountBadge className="absolute -top-1 -right-1" count={badge} />}
       </span>
       <span className="transition-transform duration-150 ease-out motion-safe:group-active:scale-95">
         {label}
@@ -140,11 +133,11 @@ export function BottomNav() {
           )}
         </Tab>
         ) : (
-        <Tab active={isAccount} label="Account" onClick={() => openAuth("login")} aria-label="Login">
+        <Tab active={isAccount} label="Account" onClick={() => openAuth("login")} aria-label="Account">
           <User {...iconProps(isAccount)} />
         </Tab>
         )}
-        <Tab active={isCart} label="Cart" badge={cart?.count ?? 0} onClick={openCart} aria-label="Open cart">
+        <Tab active={isCart} label="Cart" badge={cart?.count ?? 0} onClick={openCart} aria-label="Cart">
           <ShoppingCart {...iconProps(isCart)} />
         </Tab>
       </div>

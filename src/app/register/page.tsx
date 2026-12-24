@@ -5,32 +5,29 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { AuthField } from "@/components/auth-sheet";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { api } from "@/lib/client";
 export default function Register() {
   const router = useRouter(); const qc = useQueryClient();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
   const register = useMutation({
     mutationFn: () => api("/api/auth/register", { method: "POST", body: JSON.stringify(form) }),
     onSuccess: () => { qc.invalidateQueries(); toast.success("Account created"); router.push("/account"); },
     onError: (e: Error) => toast.error(e.message),
   });
   return (
-    <Card className="mx-auto max-w-sm">
-      <CardHeader><CardTitle>Create account</CardTitle><CardDescription>Shop faster with saved addresses and order tracking.</CardDescription></CardHeader>
-      <CardContent>
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); register.mutate(); }}>
-          <div><Label>Full name</Label><Input value={form.name} onChange={set("name")} required /></div>
-          <div><Label>Email</Label><Input type="email" value={form.email} onChange={set("email")} required /></div>
-          <div><Label>Password (min 8 characters)</Label><Input type="password" value={form.password} onChange={set("password")} required /></div>
-          <Button className="w-full" size="lg" disabled={register.isPending}>{register.isPending ? <><Loader2 className="animate-spin" /> Creating…</> : "Create account"}</Button>
-        </form>
-        <p className="mt-4 text-center text-sm text-muted-foreground">Already have an account? <Link href="/login" className="text-primary hover:underline">Login</Link></p>
-      </CardContent>
-    </Card>
+    <div className="mx-auto w-full max-w-[400px] px-2 py-6">
+      <h1 className="mb-6 text-2xl font-bold tracking-tight">Sign Up</h1>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); register.mutate(); }}>
+        <AuthField id="register-name" label="Full name" autoComplete="name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
+        <AuthField id="register-email" label="Email" type="email" autoComplete="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} required />
+        <AuthField id="register-password" label="Password" type="password" autoComplete="new-password" hint="Minimum 8 characters." value={form.password} onChange={(v) => setForm({ ...form, password: v })} required minLength={8} />
+        <Button className="h-12 w-full rounded-full text-base font-semibold" disabled={register.isPending}>
+          {register.isPending ? <><Loader2 className="animate-spin" /> Creating…</> : "Sign Up"}
+        </Button>
+      </form>
+      <p className="mt-6 text-sm">Already have an account? <Link href="/login" className="font-semibold text-primary hover:underline">Log In</Link></p>
+    </div>
   );
 }

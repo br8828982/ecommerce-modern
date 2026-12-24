@@ -1,9 +1,10 @@
 "use client";
+import { CountBadge } from "@/components/count-badge";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { Search, ShoppingCart, Heart, Store, LayoutDashboard, X } from "lucide-react";
+import { Loader2, Search, ShoppingCart, Heart, Store, LayoutDashboard, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { api } from "@/lib/client";
 import { ProductImage } from "@/components/product-image";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCart, useMe, useWishlist } from "@/lib/hooks";
 export { useCart, useMe } from "@/lib/hooks";
 export { useWishlist as useWishlistCount } from "@/lib/hooks";
@@ -40,6 +42,7 @@ function LiveSearch({ q, setQ }: { q: string; setQ: (v: string) => void }) {
     enabled: debounced.length >= 2, staleTime: 30_000, placeholderData: keepPreviousData,
   });
   const results = data?.results ?? [];
+  const searching = q.trim().length >= 2 && (debounced !== q.trim() || isFetching);
   const go = (slug?: string) => { setOpen(false);
     const term = q; setQ(""); setDebounced(""); setHighlight(-1);
     startNavProgress(); router.push(slug ? `/product/${slug}` : `/products?search=${encodeURIComponent(term)}`); };
@@ -58,17 +61,33 @@ function LiveSearch({ q, setQ }: { q: string; setQ: (v: string) => void }) {
             if (e.key === "ArrowUp") { e.preventDefault(); setHighlight((h) => Math.max(h - 1, -1)); }
             if (e.key === "Escape") setOpen(false);
           }} />
+        {searching && (
+          <Loader2 aria-label="Searching" className="absolute top-1/2 right-11 size-4 -translate-y-1/2 animate-spin text-primary" />
+        )}
         {!!q && (
           <button type="button" aria-label="Clear search"
-            className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:text-foreground active:bg-muted motion-safe:active:scale-90"
+            className="absolute top-1/2 right-1 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition hover:text-foreground active:bg-muted motion-safe:active:scale-90"
             onClick={() => { setQ(""); setDebounced(""); setHighlight(-1); setOpen(false); }}>
             <X className="size-5" />
           </button>
         )}
       </form>
-      {open && debounced.length >= 2 && (
+      {open && q.trim().length >= 2 && (
         <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border bg-background shadow-lg md:inset-x-4">
-          {isFetching ? <p className="px-4 py-3 text-sm text-muted-foreground">Searching…</p>
+          {searching ? (
+            <div role="status" aria-label="Searching" className="space-y-1 p-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 px-2 py-1.5">
+                  <Skeleton className="size-11 shrink-0 rounded-md" />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Skeleton className="h-3.5 w-2/3" />
+                    <Skeleton className="h-3 w-1/3" />
+                  </div>
+                  <Skeleton className="h-4 w-12 shrink-0" />
+                </div>
+              ))}
+            </div>
+          )
           : results.length ? results.map((r: any, i: number) => (
             <button key={r.id} type="button" onMouseEnter={() => setHighlight(i)} onClick={() => go(r.slug)}
               className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm transition-colors active:bg-muted ${i === highlight ? "bg-muted" : ""}`}>
@@ -108,24 +127,16 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3">
-        <Link href="/" className="text-xl font-extrabold tracking-tight transition-opacity active:opacity-60">My Store<span className="text-primary">.</span></Link>
+        <Link href="/" className="flex min-h-11 items-center text-xl font-extrabold tracking-tight transition-opacity active:opacity-60">My Store<span className="text-primary">.</span></Link>
         <LiveSearch q={q} setQ={setQ} />
         <nav className="order-2 ml-auto hidden items-center gap-1 md:order-3 md:ml-0 md:flex" aria-label="Account">
           <Button asChild variant="ghost"><Link href="/products">Shop</Link></Button>
           <Button asChild variant="ghost" size="icon" className="relative" aria-label="Wishlist"><Link href="/wishlist"><Heart />
-            {!!wishlistCount && (
-              <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold text-white">
-                {wishlistCount > 99 ? "99+" : wishlistCount}
-              </span>
-            )}
+            <CountBadge count={wishlistCount} className="absolute -right-0.5 -top-0.5" />
           </Link></Button>
           <Button variant="ghost" size="icon" className="relative" aria-label="Cart" onClick={openCart}>
             <ShoppingCart />
-            {!!cart?.count && (
-              <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold text-white">
-                {cart.count > 99 ? "99+" : cart.count}
-              </span>
-            )}
+            <CountBadge count={cart?.count ?? 0} className="absolute -right-0.5 -top-0.5" />
           </Button>
           {user ? (
             <DropdownMenu modal={false} onOpenChange={(open) => { if (open) { router.prefetch("/account"); router.prefetch("/sell"); if (user.role === "admin") router.prefetch("/admin"); } }}>

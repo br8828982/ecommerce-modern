@@ -42,6 +42,7 @@ export type BannerMinAggregateOutputType = {
   linkUrl: string | null
   isActive: boolean | null
   sortOrder: number | null
+  categoryId: string | null
 }
 
 export type BannerMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type BannerMaxAggregateOutputType = {
   linkUrl: string | null
   isActive: boolean | null
   sortOrder: number | null
+  categoryId: string | null
 }
 
 export type BannerCountAggregateOutputType = {
@@ -62,6 +64,7 @@ export type BannerCountAggregateOutputType = {
   linkUrl: number
   isActive: number
   sortOrder: number
+  categoryId: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type BannerMinAggregateInputType = {
   linkUrl?: true
   isActive?: true
   sortOrder?: true
+  categoryId?: true
 }
 
 export type BannerMaxAggregateInputType = {
@@ -92,6 +96,7 @@ export type BannerMaxAggregateInputType = {
   linkUrl?: true
   isActive?: true
   sortOrder?: true
+  categoryId?: true
 }
 
 export type BannerCountAggregateInputType = {
@@ -102,6 +107,7 @@ export type BannerCountAggregateInputType = {
   linkUrl?: true
   isActive?: true
   sortOrder?: true
+  categoryId?: true
   _all?: true
 }
 
@@ -199,6 +205,7 @@ export type BannerGroupByOutputType = {
   linkUrl: string | null
   isActive: boolean
   sortOrder: number
+  categoryId: string | null
   _count: BannerCountAggregateOutputType | null
   _avg: BannerAvgAggregateOutputType | null
   _sum: BannerSumAggregateOutputType | null
@@ -232,6 +239,8 @@ export type BannerWhereInput = {
   linkUrl?: Prisma.StringNullableFilter<"Banner"> | string | null
   isActive?: Prisma.BoolFilter<"Banner"> | boolean
   sortOrder?: Prisma.IntFilter<"Banner"> | number
+  categoryId?: Prisma.StringNullableFilter<"Banner"> | string | null
+  category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
 }
 
 export type BannerOrderByWithRelationInput = {
@@ -242,6 +251,8 @@ export type BannerOrderByWithRelationInput = {
   linkUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.CategoryOrderByWithRelationInput
 }
 
 export type BannerWhereUniqueInput = Prisma.AtLeast<{
@@ -255,6 +266,8 @@ export type BannerWhereUniqueInput = Prisma.AtLeast<{
   linkUrl?: Prisma.StringNullableFilter<"Banner"> | string | null
   isActive?: Prisma.BoolFilter<"Banner"> | boolean
   sortOrder?: Prisma.IntFilter<"Banner"> | number
+  categoryId?: Prisma.StringNullableFilter<"Banner"> | string | null
+  category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
 }, "id">
 
 export type BannerOrderByWithAggregationInput = {
@@ -265,6 +278,7 @@ export type BannerOrderByWithAggregationInput = {
   linkUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.BannerCountOrderByAggregateInput
   _avg?: Prisma.BannerAvgOrderByAggregateInput
   _max?: Prisma.BannerMaxOrderByAggregateInput
@@ -283,6 +297,7 @@ export type BannerScalarWhereWithAggregatesInput = {
   linkUrl?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Banner"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Banner"> | number
+  categoryId?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
 }
 
 export type BannerCreateInput = {
@@ -293,6 +308,7 @@ export type BannerCreateInput = {
   linkUrl?: string | null
   isActive?: boolean
   sortOrder?: number
+  category?: Prisma.CategoryCreateNestedOneWithoutBannersInput
 }
 
 export type BannerUncheckedCreateInput = {
@@ -303,6 +319,7 @@ export type BannerUncheckedCreateInput = {
   linkUrl?: string | null
   isActive?: boolean
   sortOrder?: number
+  categoryId?: string | null
 }
 
 export type BannerUpdateInput = {
@@ -313,6 +330,7 @@ export type BannerUpdateInput = {
   linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  category?: Prisma.CategoryUpdateOneWithoutBannersNestedInput
 }
 
 export type BannerUncheckedUpdateInput = {
@@ -323,6 +341,7 @@ export type BannerUncheckedUpdateInput = {
   linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type BannerCreateManyInput = {
@@ -333,6 +352,7 @@ export type BannerCreateManyInput = {
   linkUrl?: string | null
   isActive?: boolean
   sortOrder?: number
+  categoryId?: string | null
 }
 
 export type BannerUpdateManyMutationInput = {
@@ -353,6 +373,17 @@ export type BannerUncheckedUpdateManyInput = {
   linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type BannerListRelationFilter = {
+  every?: Prisma.BannerWhereInput
+  some?: Prisma.BannerWhereInput
+  none?: Prisma.BannerWhereInput
+}
+
+export type BannerOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type BannerCountOrderByAggregateInput = {
@@ -363,6 +394,7 @@ export type BannerCountOrderByAggregateInput = {
   linkUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
 }
 
 export type BannerAvgOrderByAggregateInput = {
@@ -377,6 +409,7 @@ export type BannerMaxOrderByAggregateInput = {
   linkUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
 }
 
 export type BannerMinOrderByAggregateInput = {
@@ -387,10 +420,153 @@ export type BannerMinOrderByAggregateInput = {
   linkUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
 }
 
 export type BannerSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
+}
+
+export type BannerCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.BannerCreateWithoutCategoryInput, Prisma.BannerUncheckedCreateWithoutCategoryInput> | Prisma.BannerCreateWithoutCategoryInput[] | Prisma.BannerUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.BannerCreateOrConnectWithoutCategoryInput | Prisma.BannerCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.BannerCreateManyCategoryInputEnvelope
+  connect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+}
+
+export type BannerUncheckedCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.BannerCreateWithoutCategoryInput, Prisma.BannerUncheckedCreateWithoutCategoryInput> | Prisma.BannerCreateWithoutCategoryInput[] | Prisma.BannerUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.BannerCreateOrConnectWithoutCategoryInput | Prisma.BannerCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.BannerCreateManyCategoryInputEnvelope
+  connect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+}
+
+export type BannerUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.BannerCreateWithoutCategoryInput, Prisma.BannerUncheckedCreateWithoutCategoryInput> | Prisma.BannerCreateWithoutCategoryInput[] | Prisma.BannerUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.BannerCreateOrConnectWithoutCategoryInput | Prisma.BannerCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.BannerUpsertWithWhereUniqueWithoutCategoryInput | Prisma.BannerUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.BannerCreateManyCategoryInputEnvelope
+  set?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  disconnect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  delete?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  connect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  update?: Prisma.BannerUpdateWithWhereUniqueWithoutCategoryInput | Prisma.BannerUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.BannerUpdateManyWithWhereWithoutCategoryInput | Prisma.BannerUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.BannerScalarWhereInput | Prisma.BannerScalarWhereInput[]
+}
+
+export type BannerUncheckedUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.BannerCreateWithoutCategoryInput, Prisma.BannerUncheckedCreateWithoutCategoryInput> | Prisma.BannerCreateWithoutCategoryInput[] | Prisma.BannerUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.BannerCreateOrConnectWithoutCategoryInput | Prisma.BannerCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.BannerUpsertWithWhereUniqueWithoutCategoryInput | Prisma.BannerUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.BannerCreateManyCategoryInputEnvelope
+  set?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  disconnect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  delete?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  connect?: Prisma.BannerWhereUniqueInput | Prisma.BannerWhereUniqueInput[]
+  update?: Prisma.BannerUpdateWithWhereUniqueWithoutCategoryInput | Prisma.BannerUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.BannerUpdateManyWithWhereWithoutCategoryInput | Prisma.BannerUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.BannerScalarWhereInput | Prisma.BannerScalarWhereInput[]
+}
+
+export type BannerCreateWithoutCategoryInput = {
+  id?: string
+  title: string
+  subtitle?: string | null
+  imageUrl?: string | null
+  linkUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
+}
+
+export type BannerUncheckedCreateWithoutCategoryInput = {
+  id?: string
+  title: string
+  subtitle?: string | null
+  imageUrl?: string | null
+  linkUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
+}
+
+export type BannerCreateOrConnectWithoutCategoryInput = {
+  where: Prisma.BannerWhereUniqueInput
+  create: Prisma.XOR<Prisma.BannerCreateWithoutCategoryInput, Prisma.BannerUncheckedCreateWithoutCategoryInput>
+}
+
+export type BannerCreateManyCategoryInputEnvelope = {
+  data: Prisma.BannerCreateManyCategoryInput | Prisma.BannerCreateManyCategoryInput[]
+  skipDuplicates?: boolean
+}
+
+export type BannerUpsertWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.BannerWhereUniqueInput
+  update: Prisma.XOR<Prisma.BannerUpdateWithoutCategoryInput, Prisma.BannerUncheckedUpdateWithoutCategoryInput>
+  create: Prisma.XOR<Prisma.BannerCreateWithoutCategoryInput, Prisma.BannerUncheckedCreateWithoutCategoryInput>
+}
+
+export type BannerUpdateWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.BannerWhereUniqueInput
+  data: Prisma.XOR<Prisma.BannerUpdateWithoutCategoryInput, Prisma.BannerUncheckedUpdateWithoutCategoryInput>
+}
+
+export type BannerUpdateManyWithWhereWithoutCategoryInput = {
+  where: Prisma.BannerScalarWhereInput
+  data: Prisma.XOR<Prisma.BannerUpdateManyMutationInput, Prisma.BannerUncheckedUpdateManyWithoutCategoryInput>
+}
+
+export type BannerScalarWhereInput = {
+  AND?: Prisma.BannerScalarWhereInput | Prisma.BannerScalarWhereInput[]
+  OR?: Prisma.BannerScalarWhereInput[]
+  NOT?: Prisma.BannerScalarWhereInput | Prisma.BannerScalarWhereInput[]
+  id?: Prisma.StringFilter<"Banner"> | string
+  title?: Prisma.StringFilter<"Banner"> | string
+  subtitle?: Prisma.StringNullableFilter<"Banner"> | string | null
+  imageUrl?: Prisma.StringNullableFilter<"Banner"> | string | null
+  linkUrl?: Prisma.StringNullableFilter<"Banner"> | string | null
+  isActive?: Prisma.BoolFilter<"Banner"> | boolean
+  sortOrder?: Prisma.IntFilter<"Banner"> | number
+  categoryId?: Prisma.StringNullableFilter<"Banner"> | string | null
+}
+
+export type BannerCreateManyCategoryInput = {
+  id?: string
+  title: string
+  subtitle?: string | null
+  imageUrl?: string | null
+  linkUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
+}
+
+export type BannerUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type BannerUncheckedUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type BannerUncheckedUpdateManyWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -403,6 +579,8 @@ export type BannerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   linkUrl?: boolean
   isActive?: boolean
   sortOrder?: boolean
+  categoryId?: boolean
+  category?: boolean | Prisma.Banner$categoryArgs<ExtArgs>
 }, ExtArgs["result"]["banner"]>
 
 export type BannerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -413,6 +591,8 @@ export type BannerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   linkUrl?: boolean
   isActive?: boolean
   sortOrder?: boolean
+  categoryId?: boolean
+  category?: boolean | Prisma.Banner$categoryArgs<ExtArgs>
 }, ExtArgs["result"]["banner"]>
 
 export type BannerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -423,6 +603,8 @@ export type BannerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   linkUrl?: boolean
   isActive?: boolean
   sortOrder?: boolean
+  categoryId?: boolean
+  category?: boolean | Prisma.Banner$categoryArgs<ExtArgs>
 }, ExtArgs["result"]["banner"]>
 
 export type BannerSelectScalar = {
@@ -433,13 +615,25 @@ export type BannerSelectScalar = {
   linkUrl?: boolean
   isActive?: boolean
   sortOrder?: boolean
+  categoryId?: boolean
 }
 
-export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "subtitle" | "imageUrl" | "linkUrl" | "isActive" | "sortOrder", ExtArgs["result"]["banner"]>
+export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "subtitle" | "imageUrl" | "linkUrl" | "isActive" | "sortOrder" | "categoryId", ExtArgs["result"]["banner"]>
+export type BannerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.Banner$categoryArgs<ExtArgs>
+}
+export type BannerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.Banner$categoryArgs<ExtArgs>
+}
+export type BannerIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.Banner$categoryArgs<ExtArgs>
+}
 
 export type $BannerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Banner"
-  objects: {}
+  objects: {
+    category: Prisma.$CategoryPayload<ExtArgs> | null
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     title: string
@@ -448,6 +642,7 @@ export type $BannerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     linkUrl: string | null
     isActive: boolean
     sortOrder: number
+    categoryId: string | null
   }, ExtArgs["result"]["banner"]>
   composites: {}
 }
@@ -842,6 +1037,7 @@ readonly fields: BannerFieldRefs;
  */
 export interface Prisma__BannerClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  category<T extends Prisma.Banner$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Banner$categoryArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -878,6 +1074,7 @@ export interface BannerFieldRefs {
   readonly linkUrl: Prisma.FieldRef<"Banner", 'String'>
   readonly isActive: Prisma.FieldRef<"Banner", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Banner", 'Int'>
+  readonly categoryId: Prisma.FieldRef<"Banner", 'String'>
 }
     
 
@@ -894,6 +1091,10 @@ export type BannerFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the Banner
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
   /**
    * Filter, which Banner to fetch.
    */
@@ -913,6 +1114,10 @@ export type BannerFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * Filter, which Banner to fetch.
    */
   where: Prisma.BannerWhereUniqueInput
@@ -930,6 +1135,10 @@ export type BannerFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the Banner
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
   /**
    * Filter, which Banner to fetch.
    */
@@ -979,6 +1188,10 @@ export type BannerFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * Filter, which Banner to fetch.
    */
   where?: Prisma.BannerWhereInput
@@ -1026,6 +1239,10 @@ export type BannerFindManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Banner
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
   /**
    * Filter, which Banners to fetch.
    */
@@ -1075,6 +1292,10 @@ export type BannerCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * The data needed to create a Banner.
    */
   data: Prisma.XOR<Prisma.BannerCreateInput, Prisma.BannerUncheckedCreateInput>
@@ -1108,6 +1329,10 @@ export type BannerCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    */
   data: Prisma.BannerCreateManyInput | Prisma.BannerCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1122,6 +1347,10 @@ export type BannerUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Banner
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
   /**
    * The data needed to update a Banner.
    */
@@ -1174,6 +1403,10 @@ export type BannerUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many Banners to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1188,6 +1421,10 @@ export type BannerUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Banner
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
   /**
    * The filter to search for the Banner to update in case it exists.
    */
@@ -1215,6 +1452,10 @@ export type BannerDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
+  /**
    * Filter which Banner to delete.
    */
   where: Prisma.BannerWhereUniqueInput
@@ -1235,6 +1476,25 @@ export type BannerDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
+ * Banner.category
+ */
+export type Banner$categoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Category
+   */
+  select?: Prisma.CategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Category
+   */
+  omit?: Prisma.CategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CategoryInclude<ExtArgs> | null
+  where?: Prisma.CategoryWhereInput
+}
+
+/**
  * Banner without action
  */
 export type BannerDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1246,4 +1506,8 @@ export type BannerDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Omit specific fields from the Banner
    */
   omit?: Prisma.BannerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BannerInclude<ExtArgs> | null
 }

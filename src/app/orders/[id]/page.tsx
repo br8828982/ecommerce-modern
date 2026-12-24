@@ -1,11 +1,12 @@
 "use client";
+import { EmptyState } from "@/components/empty-state";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { use } from "react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { motion } from "framer-motion";
 import { CheckCircle2, Circle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,11 +29,11 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
   });
   if (isLoading) return <Skeleton className="h-96 w-full rounded-xl" />;
   const o = data?.order;
-  if (!o) return <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">Order not found.</div>;
+  if (!o) return <EmptyState>Order not found.</EmptyState>;
   const addr = JSON.parse(o.addressJson);
   const current = Math.max(0, steps.indexOf(o.status));
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-5 min-w-0">
+    <div className="space-y-5 min-w-0">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold break-all">Order {o.orderNumber}</h1>
         <StatusBadge status={o.status} />
@@ -54,7 +55,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
             <div key={sh.id} className="mt-4 rounded-lg border p-3 text-sm">
               <p><strong>{sh.carrier}</strong>{sh.awb ? ` · AWB ${sh.awb}` : ""} · <StatusBadge status={sh.status} /></p>
               <ul className="mt-2 space-y-1 text-muted-foreground">
-                {sh.events.map((e: any) => <li key={e.id}>{new Date(e.createdAt).toLocaleString("en-IN")} — {e.message ?? e.status}{e.location ? ` (${e.location})` : ""}</li>)}
+                {sh.events.map((e: any) => <li key={e.id}>{formatDateTime(e.createdAt)} — {e.message ?? e.status}{e.location ? ` (${e.location})` : ""}</li>)}
               </ul>
             </div>
           ))}
@@ -69,7 +70,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
                 <TableCell>{money(i.lineTaxPaise)}</TableCell><TableCell>{money(i.lineTotalPaise)}</TableCell>
                 <TableCell><StatusBadge status={i.fulfilmentStatus} /></TableCell>
                 <TableCell><div className="flex min-w-44 gap-1">
-                  <Input className="h-8" placeholder="Reason" value={returnReason[i.id] ?? ""}
+                  <Input aria-label="Return reason" placeholder="Reason for return" value={returnReason[i.id] ?? ""}
                     onChange={(e) => setReturnReason({ ...returnReason, [i.id]: e.target.value })} />
                   <Button size="sm" variant="outline" disabled={requestReturn.isPending}
                     onClick={() => requestReturn.mutate(i.id)}>Return</Button>
@@ -95,6 +96,6 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
             </CardContent></Card>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

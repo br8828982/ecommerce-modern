@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <NavProgress />
           <Header />
           {/* Bottom padding on mobile clears the fixed bottom nav */}
-          <main className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 min-h-[70vh] md:pb-6">{children}</main>
+          <main className="mx-auto w-full max-w-7xl px-4 pt-6 pb-10 min-h-[70vh] md:pb-6">{children}</main>
           <footer className="border-t">
             <div className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-sm text-muted-foreground space-y-3 md:pb-8">
               <p className="font-semibold text-foreground">My Store.</p>

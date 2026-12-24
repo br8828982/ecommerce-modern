@@ -1,0 +1,1 @@
+{"customizations":{"vscode":{"extensions":["dbaeumer.vscode-eslint","bradlc.vscode-tailwindcss"]}},"forwardPorts":[3300],"image":"mcr.microsoft.com/devcontainers/javascript-node:22","name":"ecommerce-modern","portsAttributes":{"3300":{"label":"My Store","onAutoForward":"openBrowser"}},"postCreateCommand":"npm install && cp -n .env.example .env && npx prisma generate"}

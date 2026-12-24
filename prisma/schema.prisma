@@ -64,6 +64,7 @@ model Category {
   slug     String    @unique
   isActive Boolean   @default(true)
   products Product[]
+  banners  Banner[]
 }
 model Brand {
   id       String    @id @default(cuid())
@@ -302,13 +303,16 @@ model Notification {
   createdAt DateTime @default(now())
 }
 model Banner {
-  id        String  @id @default(cuid())
-  title     String
-  subtitle  String?
-  imageUrl  String?
-  linkUrl   String?
-  isActive  Boolean @default(true)
-  sortOrder Int     @default(0)
+  id         String    @id @default(cuid())
+  title      String
+  subtitle   String?
+  imageUrl   String?
+  linkUrl    String?
+  isActive   Boolean   @default(true)
+  sortOrder  Int       @default(0)
+  // null = general banner shown on "For You"; set = that category tab only.
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 }
 model Faq {
   id        String  @id @default(cuid())

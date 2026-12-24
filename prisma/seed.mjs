@@ -45,15 +45,26 @@ await db.coupon.upsert({ where: { code: "DEMO10" }, update: {},
 for (const [key, value] of [["storeName","My Store"],["commissionBps","1000"],["shippingPaise","4900"],["freeShipAbovePaise","49900"]])
   await db.setting.upsert({ where: { key }, update: {}, create: { key, value } });
 // Demo banners (admin can edit/delete in Banners & FAQs). Backfills image
-// on already-seeded rows so re-seeding restores the carousel.
+// on already-seeded rows so re-seeding restores the carousel. No category =
+// general "For You" carousel; category banners show on that tab only
+// (Flipkart-style per-category carousel).
 for (const b of [
   { title: "Festive Sale — up to 50% off", subtitle: "Electronics, fashion and more from many sellers (demo banner)", imageUrl: "/demo/demo-wireless-headphones.webp", linkUrl: "/products", sortOrder: 1 },
   { title: "Cash on Delivery available", subtitle: "Pay at your door, no card needed (demo banner)", imageUrl: "/demo/demo-smart-watch.webp", linkUrl: "/products", sortOrder: 2 },
   { title: "New season styles", subtitle: "Fresh fashion from many sellers (demo banner)", imageUrl: "/demo/demo-cotton-t-shirt.webp", linkUrl: "/products", sortOrder: 3 },
+  { title: "Electronics Fest — headphones & more", subtitle: "Up to 50% off audio (demo banner)", imageUrl: "/demo/demo-bluetooth-speaker.webp", linkUrl: "/products?category=electronics", sortOrder: 1, category: "Electronics" },
+  { title: "Smart wearables from ₹2,499", subtitle: "AMOLED watches, COD available (demo banner)", imageUrl: "/demo/demo-smart-watch.webp", linkUrl: "/products?category=electronics", sortOrder: 2, category: "Electronics" },
+  { title: "Fashion Sale — tees from ₹599", subtitle: "Premium cotton, new season (demo banner)", imageUrl: "/demo/demo-cotton-t-shirt.webp", linkUrl: "/products?category=fashion", sortOrder: 1, category: "Fashion" },
+  { title: "Wardrobe refresh", subtitle: "Fresh styles from many sellers (demo banner)", imageUrl: "/demo/demo-cotton-t-shirt.webp", linkUrl: "/products?category=fashion", sortOrder: 2, category: "Fashion" },
+  { title: "Grocery staples, doorstep delivery", subtitle: "Basmati & daily essentials (demo banner)", imageUrl: "/demo/demo-basmati-rice-5kg.webp", linkUrl: "/products?category=grocery", sortOrder: 1, category: "Grocery" },
+  { title: "Kitchen upgrades from ₹449", subtitle: "Steel bottles & home essentials (demo banner)", imageUrl: "/demo/demo-steel-bottle-1l.webp", linkUrl: "/products?category=home-kitchen", sortOrder: 1, category: "Home & Kitchen" },
+  { title: "Home essentials sale", subtitle: "Everyday upgrades, COD available (demo banner)", imageUrl: "/demo/demo-steel-bottle-1l.webp", linkUrl: "/products?category=home-kitchen", sortOrder: 2, category: "Home & Kitchen" },
 ]) {
+  const { category, ...data } = b;
+  data.categoryId = category ? cats[category].id : null;
   const existing = await db.banner.findFirst({ where: { title: b.title } });
-  if (existing) await db.banner.update({ where: { id: existing.id }, data: { imageUrl: b.imageUrl, subtitle: b.subtitle, sortOrder: b.sortOrder } });
-  else await db.banner.create({ data: b });
+  if (existing) await db.banner.update({ where: { id: existing.id }, data: { imageUrl: data.imageUrl, subtitle: data.subtitle, sortOrder: data.sortOrder, categoryId: data.categoryId } });
+  else await db.banner.create({ data });
 }
 if (!(await db.faq.count())) await db.faq.createMany({ data: [
   { question: "How do I pay?", answer: "Cash on Delivery works now. Online payment (Razorpay) is awaiting credentials and will be enabled once configured.", sortOrder: 1 },

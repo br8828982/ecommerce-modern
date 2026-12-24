@@ -1,6 +1,6 @@
 "use client";
+import { EmptyState } from "@/components/empty-state";
 import { use, useState } from "react";
-import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Heart, Loader2, ShoppingCart, Truck, ShieldCheck, Star } from "lucide-react";
 import { ProductImage } from "@/components/product-image";
@@ -15,6 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { api } from "@/lib/client";
 import { money, cn } from "@/lib/utils";
 import { useMe, useToggleWishlist, useWishlist } from "@/lib/hooks";
+import { useAuthSheet } from "@/components/auth-sheet";
 
 export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -31,6 +32,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   });
   const wish = useToggleWishlist(p?.id ?? "");
   const { data: me } = useMe();
+  const { openAuth } = useAuthSheet();
   const { data: wishlist } = useWishlist(!!me?.user);
   const wishlisted = !!p && !!wishlist?.products.some((x) => x.id === p.id);
   const reviews = useQuery({ queryKey: ["reviews", p?.id], queryFn: () => api(`/api/reviews?productId=${p.id}`), enabled: !!p?.id });
@@ -42,11 +44,11 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
     onError: (e: Error) => toast.error(e.message),
   });
   if (isLoading) return <div className="grid gap-8 md:grid-cols-2"><Skeleton className="aspect-square rounded-2xl" /><div className="space-y-3"><Skeleton className="h-8 w-3/4" /><Skeleton className="h-6 w-1/3" /><Skeleton className="h-24 w-full" /></div></div>;
-  if (!p) return <div className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">Product not found.</div>;
+  if (!p) return <EmptyState>Product not found.</EmptyState>;
   const price = variant?.pricePaise ?? p.pricePaise;
   const off = p.mrpPaise > price ? Math.round((1 - price / p.mrpPaise) * 100) : 0;
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="grid gap-8 md:grid-cols-2 min-w-0">
+    <div className="grid gap-8 md:grid-cols-2 min-w-0">
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-teal-50 to-teal-100 flex items-center justify-center">
         <ProductImage src={p.imageUrl} alt={p.name} priority iconClassName="size-24"
           sizes="(max-width: 768px) 100vw, 50vw" />
@@ -74,14 +76,14 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
         )}
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1">
-            <Button variant="outline" size="icon" onClick={() => setQty(Math.max(1, qty - 1))}>−</Button>
+            <Button variant="outline" size="icon" aria-label="Decrease quantity" disabled={qty<=1} onClick={() => setQty(Math.max(1, qty - 1))}>−</Button>
             <span className="w-8 text-center font-medium">{qty}</span>
-            <Button variant="outline" size="icon" onClick={() => setQty(Math.min(variant?.stock ?? 1, qty + 1))}>+</Button>
+            <Button variant="outline" size="icon" aria-label="Increase quantity" disabled={!variant?.stock || qty>=(variant?.stock??1)} onClick={() => setQty(Math.min(variant?.stock ?? 1, qty + 1))}>+</Button>
           </div>
-          <motion.div whileTap={{ scale: 0.97 }}>
-            <Button size="lg" disabled={!variant?.stock || add.isPending} onClick={() => add.mutate()}>{add.isPending ? <><Loader2 className="animate-spin" /> Adding…</> : <><ShoppingCart /> Add to cart</>}</Button>
-          </motion.div>
-          <Button size="lg" variant="outline" aria-pressed={wishlisted} disabled={wish.isPending} onClick={() => wish.mutate()}>
+          <div className="min-w-[160px] flex-1">
+            <Button size="lg" className="w-full" disabled={!variant?.stock || add.isPending} onClick={() => add.mutate()}>{add.isPending ? <><Loader2 className="animate-spin" /> Adding…</> : <><ShoppingCart /> Add to cart</>}</Button>
+          </div>
+          <Button size="lg" variant="outline" className="min-w-[140px] flex-1 sm:flex-none" aria-pressed={wishlisted} disabled={wish.isPending} onClick={() => (me?.user ? wish.mutate() : openAuth("login"))}>
             <Heart className={wishlisted ? "fill-rose-600 text-rose-600" : ""} /> {wishlisted ? "Wishlisted" : "Wishlist"}
           </Button>
         </div>
@@ -113,7 +115,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               ? " — it will appear here after admin approval."
               : " — it is not shown publicly. You can edit and resubmit it below."}
           </p>)}
-        <form className="space-y-3 rounded-xl border p-4 max-w-lg" onSubmit={(e) => { e.preventDefault(); submitReview.mutate(); }}>
+        {me?.user ? <form className="space-y-3 rounded-xl border p-4 max-w-lg" onSubmit={(e) => { e.preventDefault(); submitReview.mutate(); }}>
           <p className="font-semibold">Write a review</p>
           <div className="flex items-center gap-1">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -122,14 +124,14 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 <Star className={`size-7 ${i < reviewForm.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`} />
               </button>))}
           </div>
-          <div><Label>Title</Label><Input value={reviewForm.title}
+          <div><Label htmlFor="[slug]-title-1">Title</Label><Input id="[slug]-title-1" value={reviewForm.title}
             onChange={(e) => setReviewForm({ ...reviewForm, title: e.target.value })} /></div>
-          <div><Label>Your review</Label><Textarea value={reviewForm.body}
+          <div><Label htmlFor="[slug]-your-review-2">Your review</Label><Textarea id="[slug]-your-review-2" value={reviewForm.body}
             onChange={(e) => setReviewForm({ ...reviewForm, body: e.target.value })} /></div>
           <Button disabled={submitReview.isPending}>Submit review</Button>
           <p className="text-xs text-muted-foreground">Only customers who received this product can review it. Reviews appear after admin approval.</p>
-        </form>
+        </form> : <p className="text-sm text-muted-foreground">Login after delivery to write a review. <button type="button" className="font-medium text-primary underline underline-offset-4" onClick={() => openAuth("login")}>Login</button></p>}
       </section>
-    </motion.div>
+    </div>
   );
 }
