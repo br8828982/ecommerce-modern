@@ -305,6 +305,7 @@ model Banner {
   id        String  @id @default(cuid())
   title     String
   subtitle  String?
+  imageUrl  String?
   linkUrl   String?
   isActive  Boolean @default(true)
   sortOrder Int     @default(0)

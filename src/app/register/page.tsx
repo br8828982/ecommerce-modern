@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,7 +27,7 @@ export default function Register() {
           <div><Label>Full name</Label><Input value={form.name} onChange={set("name")} required /></div>
           <div><Label>Email</Label><Input type="email" value={form.email} onChange={set("email")} required /></div>
           <div><Label>Password (min 8 characters)</Label><Input type="password" value={form.password} onChange={set("password")} required /></div>
-          <Button className="w-full" size="lg" disabled={register.isPending}>{register.isPending ? "Creating…" : "Create account"}</Button>
+          <Button className="w-full" size="lg" disabled={register.isPending}>{register.isPending ? <><Loader2 className="animate-spin" /> Creating…</> : "Create account"}</Button>
         </form>
         <p className="mt-4 text-center text-sm text-muted-foreground">Already have an account? <Link href="/login" className="text-primary hover:underline">Login</Link></p>
       </CardContent>

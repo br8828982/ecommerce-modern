@@ -6,6 +6,7 @@ import { ArrowRight, ShieldCheck, Truck, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductCard } from "@/components/product-card";
+import { BannerCarousel } from "@/components/banner-carousel";
 import { api, type Product } from "@/lib/client";
 
 export default function Home() {
@@ -14,6 +15,11 @@ export default function Home() {
   const content = useQuery({ queryKey: ["content"], queryFn: () => api("/api/content") });
   return (
     <div className="space-y-10 min-w-0">
+      {content.isLoading ? (
+        <Skeleton className="aspect-[2/1] w-full rounded-3xl sm:aspect-[21/9]" />
+      ) : content.data?.banners?.length ? (
+        <BannerCarousel banners={content.data.banners} />
+      ) : (
       <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
         className="rounded-3xl bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900 px-6 py-12 text-white sm:px-10">
         <h1 className="max-w-xl text-3xl font-extrabold tracking-tight sm:text-5xl">Shop from many sellers, in one place.</h1>
@@ -27,17 +33,6 @@ export default function Home() {
           <span className="flex items-center gap-2"><ShieldCheck className="size-4" /> Secure checkout</span>
         </div>
       </motion.section>
-
-      {!!content.data?.banners?.length && (
-        <section className="grid gap-3 sm:grid-cols-2">
-          {content.data.banners.map((b: any) => (
-            <Link key={b.id} href={b.linkUrl || "/products"}
-              className="rounded-2xl border bg-card p-5 shadow-sm transition hover:shadow-md min-w-0">
-              <p className="font-bold break-words">{b.title}</p>
-              {b.subtitle && <p className="mt-1 text-sm text-muted-foreground break-words">{b.subtitle}</p>}
-            </Link>
-          ))}
-        </section>
       )}
       <section>
         <h2 className="mb-3 text-xl font-bold">Categories</h2>

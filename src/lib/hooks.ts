@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, type CartData, type CartItem, type MeData, type Product, type WishlistData } from "@/lib/client";
+import { useAuthSheet } from "@/components/auth-sheet";
 
 export const cartKey = ["cart"] as const;
 export const wishlistKey = ["wishlist"] as const;
@@ -70,13 +71,13 @@ export function useMoveToCart(product: Product) {
 /** Cart → wishlist: save product (if not already saved), then remove from cart. Guests keep their cart. */
 export function useMoveToWishlist() {
   const qc = useQueryClient();
-  const router = useRouter();
+  const { openAuth } = useAuthSheet();
   const { data: me } = useMe();
   return useMutation({
     mutationFn: async (item: CartItem) => {
       if (!me?.user) {
         toast("Login to save items to your wishlist", {
-          action: { label: "Login", onClick: () => router.push("/login") },
+          action: { label: "Login", onClick: () => openAuth("login") },
         });
         return false;
       }

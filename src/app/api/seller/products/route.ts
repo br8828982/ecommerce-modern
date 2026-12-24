@@ -12,7 +12,8 @@ export async function GET(req: Request) {
 }
 const schema = z.object({
   name: z.string().min(2).max(150), description: z.string().max(2000).optional(),
-  imageUrl: z.string().url().optional().or(z.literal("")),
+  // Absolute URL, or an app-relative path from the upload endpoint / demo assets.
+  imageUrl: z.string().url().or(z.string().regex(/^\/(api\/uploads|demo)\/[\w.-]+$/)).optional().or(z.literal("")),
   categoryId: z.string().optional(), brandId: z.string().optional(),
   pricePaise: z.number().int().positive(), mrpPaise: z.number().int().positive(),
   gstBps: z.number().int().min(0).max(2800).default(1800),

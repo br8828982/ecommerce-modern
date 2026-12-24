@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { MapPin, Plus } from "lucide-react";
+import { Loader2, MapPin, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -108,7 +108,7 @@ export default function Checkout() {
           <Separator />
           <div className="flex justify-between text-base font-bold"><span>Total</span><span>{money((cart?.subtotalPaise ?? 0) + shipping)}</span></div>
           <Button size="lg" className="w-full mt-2" disabled={place.isPending} onClick={() => place.mutate()}>
-            {place.isPending ? "Placing order…" : "Place order (COD)"}
+            {place.isPending ? <><Loader2 className="animate-spin" /> Placing order…</> : "Place order (COD)"}
           </Button>
         </CardContent>
       </Card>

@@ -38,6 +38,7 @@ export type BannerMinAggregateOutputType = {
   id: string | null
   title: string | null
   subtitle: string | null
+  imageUrl: string | null
   linkUrl: string | null
   isActive: boolean | null
   sortOrder: number | null
@@ -47,6 +48,7 @@ export type BannerMaxAggregateOutputType = {
   id: string | null
   title: string | null
   subtitle: string | null
+  imageUrl: string | null
   linkUrl: string | null
   isActive: boolean | null
   sortOrder: number | null
@@ -56,6 +58,7 @@ export type BannerCountAggregateOutputType = {
   id: number
   title: number
   subtitle: number
+  imageUrl: number
   linkUrl: number
   isActive: number
   sortOrder: number
@@ -75,6 +78,7 @@ export type BannerMinAggregateInputType = {
   id?: true
   title?: true
   subtitle?: true
+  imageUrl?: true
   linkUrl?: true
   isActive?: true
   sortOrder?: true
@@ -84,6 +88,7 @@ export type BannerMaxAggregateInputType = {
   id?: true
   title?: true
   subtitle?: true
+  imageUrl?: true
   linkUrl?: true
   isActive?: true
   sortOrder?: true
@@ -93,6 +98,7 @@ export type BannerCountAggregateInputType = {
   id?: true
   title?: true
   subtitle?: true
+  imageUrl?: true
   linkUrl?: true
   isActive?: true
   sortOrder?: true
@@ -189,6 +195,7 @@ export type BannerGroupByOutputType = {
   id: string
   title: string
   subtitle: string | null
+  imageUrl: string | null
   linkUrl: string | null
   isActive: boolean
   sortOrder: number
@@ -221,6 +228,7 @@ export type BannerWhereInput = {
   id?: Prisma.StringFilter<"Banner"> | string
   title?: Prisma.StringFilter<"Banner"> | string
   subtitle?: Prisma.StringNullableFilter<"Banner"> | string | null
+  imageUrl?: Prisma.StringNullableFilter<"Banner"> | string | null
   linkUrl?: Prisma.StringNullableFilter<"Banner"> | string | null
   isActive?: Prisma.BoolFilter<"Banner"> | boolean
   sortOrder?: Prisma.IntFilter<"Banner"> | number
@@ -230,6 +238,7 @@ export type BannerOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   linkUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -242,6 +251,7 @@ export type BannerWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.BannerWhereInput | Prisma.BannerWhereInput[]
   title?: Prisma.StringFilter<"Banner"> | string
   subtitle?: Prisma.StringNullableFilter<"Banner"> | string | null
+  imageUrl?: Prisma.StringNullableFilter<"Banner"> | string | null
   linkUrl?: Prisma.StringNullableFilter<"Banner"> | string | null
   isActive?: Prisma.BoolFilter<"Banner"> | boolean
   sortOrder?: Prisma.IntFilter<"Banner"> | number
@@ -251,6 +261,7 @@ export type BannerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   linkUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -268,6 +279,7 @@ export type BannerScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Banner"> | string
   title?: Prisma.StringWithAggregatesFilter<"Banner"> | string
   subtitle?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
+  imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
   linkUrl?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Banner"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Banner"> | number
@@ -277,6 +289,7 @@ export type BannerCreateInput = {
   id?: string
   title: string
   subtitle?: string | null
+  imageUrl?: string | null
   linkUrl?: string | null
   isActive?: boolean
   sortOrder?: number
@@ -286,6 +299,7 @@ export type BannerUncheckedCreateInput = {
   id?: string
   title: string
   subtitle?: string | null
+  imageUrl?: string | null
   linkUrl?: string | null
   isActive?: boolean
   sortOrder?: number
@@ -295,6 +309,7 @@ export type BannerUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -304,6 +319,7 @@ export type BannerUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -313,6 +329,7 @@ export type BannerCreateManyInput = {
   id?: string
   title: string
   subtitle?: string | null
+  imageUrl?: string | null
   linkUrl?: string | null
   isActive?: boolean
   sortOrder?: number
@@ -322,6 +339,7 @@ export type BannerUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -331,6 +349,7 @@ export type BannerUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   subtitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
@@ -340,6 +359,7 @@ export type BannerCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   linkUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -353,6 +373,7 @@ export type BannerMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   linkUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -362,6 +383,7 @@ export type BannerMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   subtitle?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   linkUrl?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
@@ -377,6 +399,7 @@ export type BannerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   id?: boolean
   title?: boolean
   subtitle?: boolean
+  imageUrl?: boolean
   linkUrl?: boolean
   isActive?: boolean
   sortOrder?: boolean
@@ -386,6 +409,7 @@ export type BannerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   title?: boolean
   subtitle?: boolean
+  imageUrl?: boolean
   linkUrl?: boolean
   isActive?: boolean
   sortOrder?: boolean
@@ -395,6 +419,7 @@ export type BannerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   title?: boolean
   subtitle?: boolean
+  imageUrl?: boolean
   linkUrl?: boolean
   isActive?: boolean
   sortOrder?: boolean
@@ -404,12 +429,13 @@ export type BannerSelectScalar = {
   id?: boolean
   title?: boolean
   subtitle?: boolean
+  imageUrl?: boolean
   linkUrl?: boolean
   isActive?: boolean
   sortOrder?: boolean
 }
 
-export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "subtitle" | "linkUrl" | "isActive" | "sortOrder", ExtArgs["result"]["banner"]>
+export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "subtitle" | "imageUrl" | "linkUrl" | "isActive" | "sortOrder", ExtArgs["result"]["banner"]>
 
 export type $BannerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Banner"
@@ -418,6 +444,7 @@ export type $BannerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     id: string
     title: string
     subtitle: string | null
+    imageUrl: string | null
     linkUrl: string | null
     isActive: boolean
     sortOrder: number
@@ -847,6 +874,7 @@ export interface BannerFieldRefs {
   readonly id: Prisma.FieldRef<"Banner", 'String'>
   readonly title: Prisma.FieldRef<"Banner", 'String'>
   readonly subtitle: Prisma.FieldRef<"Banner", 'String'>
+  readonly imageUrl: Prisma.FieldRef<"Banner", 'String'>
   readonly linkUrl: Prisma.FieldRef<"Banner", 'String'>
   readonly isActive: Prisma.FieldRef<"Banner", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Banner", 'Int'>

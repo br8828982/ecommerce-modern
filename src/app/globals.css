@@ -30,6 +30,9 @@
   * { @apply border-border; }
   body { @apply bg-background text-foreground antialiased; }
   html, body { overflow-x: clip; }
+  /* We provide our own press feedback; kill the grey tap flash + double-tap zoom delay */
+  html { -webkit-tap-highlight-color: transparent; }
+  a, button, [role='button'] { touch-action: manipulation; }
 }
 
 @media (prefers-reduced-motion: reduce) {

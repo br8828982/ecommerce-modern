@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/status-badge";
 import { useMe } from "@/components/header";
+import { LoginButton } from "@/components/auth-sheet";
 import { api } from "@/lib/client";
 import { money } from "@/lib/utils";
 
@@ -53,7 +54,7 @@ export default function Account() {
 
   if (isLoading) return <Skeleton className="h-64 w-full rounded-xl" />;
   if (!user) return <Empty><p className="mb-4">Please login to see your account.</p>
-    <Button asChild><Link href="/login">Login</Link></Button></Empty>;
+    <LoginButton /></Empty>;
 
   return (
     <div className="space-y-5 min-w-0">

@@ -2952,6 +2952,7 @@ export const BannerScalarFieldEnum = {
   id: 'id',
   title: 'title',
   subtitle: 'subtitle',
+  imageUrl: 'imageUrl',
   linkUrl: 'linkUrl',
   isActive: 'isActive',
   sortOrder: 'sortOrder'

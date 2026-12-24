@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { LoginButton } from "@/components/auth-sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -50,15 +52,34 @@ function SellerDashboard() {
   const cats = useQuery({ queryKey: ["categories"], queryFn: () => api("/api/categories") });
   const earnings = useQuery({ queryKey: ["seller-earnings"], queryFn: () => api("/api/seller/earnings") });
   const [form, setForm] = useState({ name: "", description: "", price: "", mrp: "", sku: "", categoryId: "" });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string>("");
+  useEffect(() => {
+    if (!imageFile) { setImagePreview(""); return; }
+    const url = URL.createObjectURL(imageFile);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
   const [stock, setStock] = useState<Record<string, string>>({});
   const [ship, setShip] = useState<Record<string, { carrier: string; awb: string }>>({});
   const invalidate = () => { qc.invalidateQueries({ queryKey: ["seller-products"] }); qc.invalidateQueries({ queryKey: ["seller-inventory"] }); qc.invalidateQueries({ queryKey: ["seller-orders"] }); };
   const create = useMutation({
-    mutationFn: () => api("/api/seller/products", { method: "POST", body: JSON.stringify({
-      name: form.name, description: form.description || undefined, sku: form.sku,
-      categoryId: form.categoryId || undefined,
-      pricePaise: Math.round(parseFloat(form.price) * 100), mrpPaise: Math.round(parseFloat(form.mrp || form.price) * 100) }) }),
-    onSuccess: () => { invalidate(); toast.success("Product submitted for approval"); setForm({ name: "", description: "", price: "", mrp: "", sku: "", categoryId: "" }); },
+    mutationFn: async () => {
+      let imageUrl: string | undefined;
+      if (imageFile) {
+        const fd = new FormData();
+        fd.append("file", imageFile);
+        const res = await fetch("/api/seller/upload", { method: "POST", body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message ?? "Image upload failed");
+        imageUrl = data.imageUrl;
+      }
+      return api("/api/seller/products", { method: "POST", body: JSON.stringify({
+        name: form.name, description: form.description || undefined, sku: form.sku, imageUrl,
+        categoryId: form.categoryId || undefined,
+        pricePaise: Math.round(parseFloat(form.price) * 100), mrpPaise: Math.round(parseFloat(form.mrp || form.price) * 100) }) });
+    },
+    onSuccess: () => { invalidate(); toast.success("Product submitted for approval"); setForm({ name: "", description: "", price: "", mrp: "", sku: "", categoryId: "" }); setImageFile(null); },
     onError: (e: Error) => toast.error(e.message),
   });
   const setStockMut = useMutation({
@@ -94,7 +115,18 @@ function SellerDashboard() {
                 <SelectContent>{cats.data?.categories?.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
               </Select></div>
             <div><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-            <Button className="sm:col-span-2" disabled={create.isPending}>Submit for approval</Button>
+            <div className="sm:col-span-2"><Label>Product image (JPEG/PNG/WebP, max 5 MB)</Label>
+              <div className="flex items-center gap-3">
+                {imagePreview && (
+                  <span className="relative size-16 shrink-0 overflow-hidden rounded-lg border">
+                    <Image src={imagePreview} alt="Selected product" fill unoptimized className="object-cover" />
+                  </span>)}
+                <Input type="file" accept="image/jpeg,image/png,image/webp" className="min-w-0"
+                  onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} />
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Resized and converted to WebP on upload.</p>
+            </div>
+            <Button className="sm:col-span-2" disabled={create.isPending}>{create.isPending ? "Uploading…" : "Submit for approval"}</Button>
           </form></CardContent></Card>
         {products.isLoading ? <Skeleton className="h-40 w-full" /> : (
           <Table><TableHeader><TableRow><TableHead>Product</TableHead><TableHead>Price</TableHead><TableHead>Stock</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
@@ -175,7 +207,7 @@ export default function Sell() {
   const user = me?.user;
   if (isLoading) return <Skeleton className="h-64 w-full rounded-xl" />;
   if (!user) return <div className="rounded-xl border border-dashed p-12 text-center space-y-4">
-    <p className="text-muted-foreground">Login to sell on My Store.</p><Button asChild><Link href="/login">Login</Link></Button></div>;
+    <p className="text-muted-foreground">Login to sell on My Store.</p><LoginButton /></div>;
   return (
     <div className="space-y-5 min-w-0">
       <h1 className="text-2xl font-bold">Sell</h1>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { BottomSheet } from "@/components/bottom-sheet";
 import { ProductCard } from "@/components/product-card";
 import { api, type Product } from "@/lib/client";
 
@@ -122,29 +122,28 @@ function Inner() {
         </Select>
       </div>
 
-      {/* Mobile / tablet filter drawer */}
-      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="left" className="w-[85vw] max-w-sm">
-          <SheetHeader className="border-b pb-3">
-            <SheetTitle>Filters{activeFilterCount > 0 ? ` (${activeFilterCount} active)` : ""}</SheetTitle>
-          </SheetHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4">{renderFilters()}</div>
-          <SheetFooter className="border-t">
+      {/* Mobile / tablet filter bottom sheet (drag down to close) */}
+      <BottomSheet
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        title={<>Filters{activeFilterCount > 0 ? ` (${activeFilterCount} active)` : ""}</>}
+        footer={
             <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" disabled={!hasFilters}
+              <Button variant="outline" className="min-h-11 flex-1" disabled={!hasFilters}
                 onClick={() => { setMinInput(""); setMaxInput(""); router.push("/products"); }}>
                 Clear all
               </Button>
-              <Button className="flex-1" onClick={() => {
+              <Button className="min-h-11 flex-1" onClick={() => {
                 if (minInput !== min || maxInput !== max) setParam({ min: minInput, max: maxInput });
                 setDrawerOpen(false);
               }}>
                 Show results{resultCount !== undefined ? ` (${resultCount})` : ""}
               </Button>
             </div>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
+        }
+      >
+          <div className="px-4 py-4">{renderFilters()}</div>
+      </BottomSheet>
 
       <div className="grid gap-6 lg:grid-cols-[220px_1fr] min-w-0">
         <aside className="hidden lg:block min-w-0">

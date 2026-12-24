@@ -114,3 +114,25 @@ Redis is not running here and is not claimed to be.
   curl and `PRISMA_SCHEMA_ENGINE_BINARY` pointed at it for
   `prisma generate`/`db push`. On a normal network plain
   `npx prisma generate` works.
+
+## Images
+
+- **Demo products** ship with real photos (Unsplash originals) bundled in
+  `public/demo/` as WebP (≤1200px, ~13–108 KB each). The seed stores the
+  path in `product.imageUrl`; nothing is hotlinked at runtime.
+- **Rendering** uses `next/image` everywhere (cards, product page, cart,
+  search suggestions) with `sizes`, lazy loading below the fold, priority
+  only for the first card row / product hero, blur placeholders for demo
+  photos, and fixed aspect-ratio boxes (no layout shift). Next serves
+  sized AVIF/WebP variants (`images.formats` in `next.config.ts`).
+- **Seller uploads**: `POST /api/seller/upload` (approved seller or admin,
+  multipart `file`, optional `productId`). JPEG/PNG/WebP up to 5 MB;
+  processed with sharp (auto-rotate, resize ≤1600px, metadata stripped,
+  converted to WebP) and stored under `UPLOAD_DIR` (env, default
+  `./uploads`) with a content-hash filename, served at
+  `/api/uploads/<hash>.webp` with `Cache-Control: immutable`. The returned
+  URL is saved in `product.imageUrl`.
+- **Production storage**: point `UPLOAD_DIR` at a persistent volume, or
+  swap the two functions in `src/lib/storage.ts` for an S3-compatible
+  bucket (AWS S3 / Cloudflare R2) + CDN — same signatures, return the
+  public URL. No other code changes needed.

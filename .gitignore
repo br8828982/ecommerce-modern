@@ -7,3 +7,4 @@ prisma/dev.db
 app.log
 tunnel.log
 shots/
+uploads/

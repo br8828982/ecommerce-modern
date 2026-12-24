@@ -12,7 +12,7 @@ export type CartItem = {
 export type CartData = { items: CartItem[]; subtotalPaise: number; count: number };
 export type WishlistData = { products: Product[] };
 export type MeData = { user: { id: string; name: string; email: string; role: string;
-  seller?: { businessName: string; status: string } | null } | null };
+  seller?: { id: string; businessName: string; status: string } | null } | null };
 export type Product = {
   id: string; name: string; slug: string; description?: string | null; imageUrl?: string | null;
   pricePaise: number; mrpPaise: number; status: string; stock: number; featured?: boolean;

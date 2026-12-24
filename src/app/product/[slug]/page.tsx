@@ -2,7 +2,8 @@
 import { use, useState } from "react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Heart, Package, ShoppingCart, Truck, ShieldCheck, Star } from "lucide-react";
+import { Heart, Loader2, ShoppingCart, Truck, ShieldCheck, Star } from "lucide-react";
+import { ProductImage } from "@/components/product-image";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +48,8 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="grid gap-8 md:grid-cols-2 min-w-0">
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-teal-50 to-teal-100 flex items-center justify-center">
-        {p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="absolute inset-0 h-full w-full object-cover" /> : <Package className="size-24 text-teal-700/40" />}
+        <ProductImage src={p.imageUrl} alt={p.name} priority iconClassName="size-24"
+          sizes="(max-width: 768px) 100vw, 50vw" />
         {off > 0 && <Badge className="absolute left-3 top-3">{off}% off</Badge>}
       </div>
       <div className="min-w-0 space-y-4">
@@ -77,7 +79,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             <Button variant="outline" size="icon" onClick={() => setQty(Math.min(variant?.stock ?? 1, qty + 1))}>+</Button>
           </div>
           <motion.div whileTap={{ scale: 0.97 }}>
-            <Button size="lg" disabled={!variant?.stock || add.isPending} onClick={() => add.mutate()}><ShoppingCart /> Add to cart</Button>
+            <Button size="lg" disabled={!variant?.stock || add.isPending} onClick={() => add.mutate()}>{add.isPending ? <><Loader2 className="animate-spin" /> Adding…</> : <><ShoppingCart /> Add to cart</>}</Button>
           </motion.div>
           <Button size="lg" variant="outline" aria-pressed={wishlisted} disabled={wish.isPending} onClick={() => wish.mutate()}>
             <Heart className={wishlisted ? "fill-rose-600 text-rose-600" : ""} /> {wishlisted ? "Wishlisted" : "Wishlist"}
@@ -115,9 +117,9 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <p className="font-semibold">Write a review</p>
           <div className="flex items-center gap-1">
             {Array.from({ length: 5 }).map((_, i) => (
-              <button key={i} type="button" aria-label={`${i + 1} stars`}
+              <button key={i} type="button" aria-label={`${i + 1} stars`} className="flex size-11 items-center justify-center"
                 onClick={() => setReviewForm({ ...reviewForm, rating: i + 1 })}>
-                <Star className={`size-6 ${i < reviewForm.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`} />
+                <Star className={`size-7 ${i < reviewForm.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`} />
               </button>))}
           </div>
           <div><Label>Title</Label><Input value={reviewForm.title}

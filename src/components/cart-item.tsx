@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Heart, Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ProductImage } from "@/components/product-image";
 import { money } from "@/lib/utils";
 import { useMoveToWishlist, useUpdateCartItem } from "@/lib/hooks";
 import type { CartItem } from "@/lib/client";
@@ -16,6 +17,9 @@ export function CartItemRow({ item, linkName = false }: { item: CartItem; linkNa
     : <p className="text-sm font-medium truncate">{item.name}</p>;
   return (
     <div className="flex gap-3 min-w-0">
+      <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-teal-50 to-teal-100 flex items-center justify-center">
+        <ProductImage src={item.imageUrl} alt={item.name} sizes="64px" iconClassName="size-6" />
+      </div>
       <div className="min-w-0 flex-1">
         {name}
         <p className="text-xs text-muted-foreground">{item.variantName} · {money(item.pricePaise)}{linkName ? " each" : ""}</p>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoginButton } from "@/components/auth-sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -44,7 +45,7 @@ export default function Admin() {
     refetchInterval: 30_000, refetchOnWindowFocus: true });
   const counts = countsQ.data?.counts ?? {};
   const [tab, setTab] = useState("dashboard");
-  const [forms, setForms] = useState({ category: "", brand: "", couponCode: "", couponPercent: "", warehouseCode: "", warehouseName: "", bannerTitle: "", bannerSub: "", faqQ: "", faqA: "", settleSeller: "", setKey: "commissionBps", setValue: "" });
+  const [forms, setForms] = useState({ category: "", brand: "", couponCode: "", couponPercent: "", warehouseCode: "", warehouseName: "", bannerTitle: "", bannerSub: "", bannerImage: "", faqQ: "", faqA: "", settleSeller: "", setKey: "commissionBps", setValue: "" });
   const [ticketReply, setTicketReply] = useState<Record<string, string>>({});
   const act = useMutation({
     mutationFn: (v: any) => api("/api/admin", { method: "POST", body: JSON.stringify(v) }),
@@ -53,7 +54,7 @@ export default function Admin() {
   });
   if (isLoading) return <Skeleton className="h-64 w-full rounded-xl" />;
   if (!isAdmin) return <div className="rounded-xl border border-dashed p-12 text-center space-y-4">
-    <p className="text-muted-foreground">Super-admin login required.</p><Button asChild><Link href="/login">Login</Link></Button></div>;
+    <p className="text-muted-foreground">Super-admin login required.</p><LoginButton /></div>;
   const s = dash.data?.stats;
   return (
     <div className="space-y-5 min-w-0">
@@ -264,17 +265,22 @@ export default function Admin() {
           <div className="grid gap-4 md:grid-cols-2">
             <Card><CardHeader><CardTitle>Add banner</CardTitle></CardHeader><CardContent>
               <form className="space-y-2" onSubmit={(e) => { e.preventDefault();
-                act.mutate({ action: "banner", title: forms.bannerTitle, subtitle: forms.bannerSub || undefined }); }}>
+                act.mutate({ action: "banner", title: forms.bannerTitle, subtitle: forms.bannerSub || undefined, imageUrl: forms.bannerImage || undefined }); }}>
                 <Input placeholder="Banner title" required value={forms.bannerTitle}
                   onChange={(e) => setForms({ ...forms, bannerTitle: e.target.value })} />
                 <Input placeholder="Subtitle (optional)" value={forms.bannerSub}
                   onChange={(e) => setForms({ ...forms, bannerSub: e.target.value })} />
+                <Input placeholder="Image URL (optional, e.g. /demo/demo-smart-watch.webp)" value={forms.bannerImage}
+                  onChange={(e) => setForms({ ...forms, bannerImage: e.target.value })} />
                 <Button>Add banner</Button></form>
               <ul className="mt-3 space-y-2 text-sm">{content.data?.banners?.map((b: any) => (
                 <li key={b.id} className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate">{b.title} {b.isActive ? "" : "(hidden)"}</span>
-                  <Button size="sm" variant="outline" onClick={() => act.mutate({ action: "banner-toggle", id: b.id })}>
-                    {b.isActive ? "Hide" : "Show"}</Button></li>))}
+                  <span className="flex shrink-0 gap-1">
+                    <Button size="sm" variant="outline" onClick={() => act.mutate({ action: "banner-toggle", id: b.id })}>
+                      {b.isActive ? "Hide" : "Show"}</Button>
+                    <Button size="sm" variant="outline" className="text-destructive" onClick={() => act.mutate({ action: "banner-delete", id: b.id })}>Delete</Button>
+                  </span></li>))}
               </ul></CardContent></Card>
             <Card><CardHeader><CardTitle>Add FAQ</CardTitle></CardHeader><CardContent>
               <form className="space-y-2" onSubmit={(e) => { e.preventDefault();
