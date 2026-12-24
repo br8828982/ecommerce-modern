@@ -4,7 +4,7 @@ import EmbeddedPostgres from "embedded-postgres";
 import fs from "node:fs";
 const pg = new EmbeddedPostgres({
   databaseDir: new URL("../.pg/data", import.meta.url).pathname,
-  user: "shop", password: "shop_local_pw", port: 5433, persistent: true, createPostgresUser: true,
+  user: "shop", password: "shop_local_pw", port: 5433, persistent: true, createPostgresUser: process.getuid?.() === 0,
   onLog: () => {}, onError: (e) => console.error(String(e).slice(0, 300)),
 });
 if (!fs.existsSync(new URL("../.pg/data/PG_VERSION", import.meta.url).pathname)) {
